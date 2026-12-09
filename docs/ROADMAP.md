@@ -14,7 +14,7 @@
 - [x] Zoom con botones y rueda del ratón, sin alterar coordenadas.
 - [ ] Restricciones horizontales/verticales y rejilla con unidades físicas.
 - Cotas asociativas y entrada numérica exacta.
-- [x] Capas básicas: crear, activar, ocultar y bloquear.
+- [x] Capas básicas: crear, activar, ocultar, bloquear y asignar entidades.
 - [x] Deshacer/rehacer básico para cambios geométricos.
 - [x] Guardado local y archivo portátil .planox con validación.
 - [ ] Selección múltiple.
