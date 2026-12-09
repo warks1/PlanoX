@@ -46,6 +46,14 @@ describe('modelo CAD físico en milímetros', () => {
     expect(circle).toMatchObject({ type: 'circle', x1: 125, y1: 125, x2: 150, y2: 125 });
   });
 
+  it('rechaza estructuras externas mal formadas sin lanzar excepciones', () => {
+    expect(validateCadDocument(null as never)).not.toEqual([]);
+    expect(validateCadDocument({ schemaVersion: 1, units: 'mm', calibrated: true, shapes: null } as never)).not.toEqual([]);
+    const base = calibrateShapes(shapes, { sourceA: { x: 10, y: 20 }, sourceB: { x: 110, y: 20 }, knownDistance: 250 });
+    const malformed = { ...base, shapes: [null, { id: 2, type: 'spline', layerId: 'cut' }] };
+    expect(validateCadDocument(malformed as never)).not.toEqual([]);
+  });
+
   it('detecta IDs duplicados, radios inválidos y documentos no calibrados', () => {
     const doc = calibrateShapes(shapes, {
       sourceA: { x: 10, y: 20 }, sourceB: { x: 110, y: 20 }, knownDistance: 250,
