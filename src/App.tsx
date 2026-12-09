@@ -37,6 +37,7 @@ function App() {
   const [show3d, setShow3d] = useState(true);
   const [saved, setSaved] = useState(false);
   const loadedProject = useRef(false);
+  const skipFirstDirtyCheck = useRef(true);
   useEffect(() => {
     try {
       const raw = localStorage.getItem('planox-project-v1');
@@ -60,6 +61,7 @@ function App() {
     loadedProject.current = true;
   }, []);
   useEffect(() => {
+    if (skipFirstDirtyCheck.current) { skipFirstDirtyCheck.current = false; return; }
     if (loadedProject.current) setSaved(false);
   }, [shapes, layers, activeLayerId, material, thickness]);
   function saveProject() {
