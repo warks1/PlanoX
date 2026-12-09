@@ -42,3 +42,20 @@ describe('lector DXF ASCII', () => {
     expect(parseDxf(source).unitsCode).toBe(4);
   });
 });
+
+
+describe('validación de entidades DXF', () => {
+  it('no inventa coordenadas cero cuando una línea está incompleta', () => {
+    const source = header + '0\\nLINE\\n10\\n10\\n20\\n20\\n11\\n40\\n' + footer;
+    const result = parseDxf(source);
+    expect(result.primitives).toHaveLength(0);
+    expect(result.unsupported).toContain('LINE (datos incompletos)');
+  });
+
+  it('omite una polilínea con vértices incompletos', () => {
+    const source = header + '0\\nLWPOLYLINE\\n10\\n0\\n20\\n0\\n10\\n10\\n' + footer;
+    const result = parseDxf(source);
+    expect(result.primitives).toHaveLength(0);
+    expect(result.unsupported).toContain('LWPOLYLINE (vértices incompletos)');
+  });
+});
