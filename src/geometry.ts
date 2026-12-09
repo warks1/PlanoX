@@ -30,7 +30,9 @@ export function unitToMillimeters(unit: LinearUnit): number {
 
 export function convertToMillimeters(value: number, unit: LinearUnit): number {
   if (!Number.isFinite(value)) throw new Error('La medida debe ser un número finito.');
-  return value * unitToMillimeters(unit);
+  const result = value * unitToMillimeters(unit);
+  if (!Number.isFinite(result)) throw new Error('La conversión excede el rango numérico permitido.');
+  return result;
 }
 
 export function convertFromMillimeters(value: number, unit: LinearUnit): number {
@@ -44,18 +46,18 @@ export function convertFromMillimeters(value: number, unit: LinearUnit): number 
  */
 export function worldToScreen(point: WorldPoint, view: ViewportTransform): WorldPoint {
   assertViewport(view);
-  return {
-    x: view.offsetX + point.x * view.scale,
-    y: view.offsetY - point.y * view.scale,
-  };
+  if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) throw new Error('El punto contiene coordenadas no finitas.');
+  const result = { x: view.offsetX + point.x * view.scale, y: view.offsetY - point.y * view.scale };
+  if (!Number.isFinite(result.x) || !Number.isFinite(result.y)) throw new Error('La transformación excede el rango numérico permitido.');
+  return result;
 }
 
 export function screenToWorld(point: WorldPoint, view: ViewportTransform): WorldPoint {
   assertViewport(view);
-  return {
-    x: (point.x - view.offsetX) / view.scale,
-    y: (view.offsetY - point.y) / view.scale,
-  };
+  if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) throw new Error('El punto contiene coordenadas no finitas.');
+  const result = { x: (point.x - view.offsetX) / view.scale, y: (view.offsetY - point.y) / view.scale };
+  if (!Number.isFinite(result.x) || !Number.isFinite(result.y)) throw new Error('La transformación excede el rango numérico permitido.');
+  return result;
 }
 
 function assertViewport(view: ViewportTransform): void {
@@ -89,7 +91,9 @@ export function calibrationFactor(measuredDrawingDistance: number, knownDistance
   if (!Number.isFinite(knownDistance) || knownDistance <= 0) {
     throw new Error('La distancia conocida debe ser mayor que cero.');
   }
-  return convertToMillimeters(knownDistance, unit) / measuredDrawingDistance;
+  const factor = convertToMillimeters(knownDistance, unit) / measuredDrawingDistance;
+  if (!Number.isFinite(factor) || factor <= 0) throw new Error('El factor de calibración no es válido.');
+  return factor;
 }
 
 /** Convierte códigos comunes de $INSUNITS de DXF a la unidad canónica. */
