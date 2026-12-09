@@ -348,8 +348,10 @@ function App() {
             <div className="canvas-area">
               <svg ref={svgRef} viewBox="0 0 800 500" className={tool === 'select' ? 'drawing-svg select-mode' : 'drawing-svg draw-mode'} onPointerDown={startDrawing} onPointerMove={moveDrawing} onPointerUp={finishDrawing} onPointerCancel={() => {setDrawing(false);setDraft(null);dragRef.current=null;}}>
                 <defs><pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8eef8" strokeWidth="1"/></pattern><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#smallGrid)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#d7e2f2" strokeWidth="1.2"/></pattern></defs>
-                <rect width="800" height="500" fill="url(#grid)"/>
-                <g transform={`translate(${400 * (1 - zoom)} ${250 * (1 - zoom)}) scale(${zoom})`}>{shapes.filter(s => layers.find(layer => layer.id === s.layerId)?.visible !== false).map(s => renderShape(s))}{draft && renderShape(draft, true)}</g>
+                <g transform={`translate(${400 * (1 - zoom)} ${250 * (1 - zoom)}) scale(${zoom})`}>
+                  <rect x={-400 * (1 - zoom) / zoom} y={-250 * (1 - zoom) / zoom} width={800 / zoom} height={500 / zoom} fill="url(#grid)"/>
+                  {shapes.filter(s => layers.find(layer => layer.id === s.layerId)?.visible !== false).map(s => renderShape(s))}{draft && renderShape(draft, true)}
+                </g>
                 <g className="origin"><path d="M35 455 H82 M35 455 V410" stroke="#1473e6" strokeWidth="2"/><path d="M82 455 l-7 -4 v8 z M35 410 l-4 7 h8 z" fill="#1473e6"/><text x="88" y="460">X</text><text x="29" y="402">Y</text></g>
               </svg>
               <div className="canvas-floating"><button onClick={() => setZoom(value => Math.max(0.25, Number((value / 1.25).toFixed(2))))} title="Alejar"><Minus size={15}/></button><span>{Math.round(zoom * 100)}%</span><button onClick={() => setZoom(value => Math.min(4, Number((value * 1.25).toFixed(2))))} title="Acercar"><Plus size={15}/></button></div>
