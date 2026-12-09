@@ -114,6 +114,9 @@ export function planA4Print(document: CadDocument, options: A4PrintOptions = {})
   if (!Number.isFinite(overlapMm) || overlapMm < 0) {
     throw new Error('El solape entre hojas debe ser finito y no negativo.');
   }
+  if (overlapMm >= A4_SHORT_MM - marginMm * 2) {
+    throw new Error('El solape debe ser menor que el área imprimible de la hoja.');
+  }
   const orientation = options.orientation ?? 'auto';
   const bounds = getModelBounds(document);
   const candidates = orientation === 'auto'
@@ -123,8 +126,5 @@ export function planA4Print(document: CadDocument, options: A4PrintOptions = {})
     a.tiles.length - b.tiles.length ||
     (a.printableWidthMm * a.printableHeightMm - b.printableWidthMm * b.printableHeightMm)
   )[0];
-  if (overlapMm >= Math.min(selected.printableWidthMm, selected.printableHeightMm)) {
-    throw new Error('El solape debe ser menor que el área imprimible de la hoja.');
-  }
   return selected;
 }
