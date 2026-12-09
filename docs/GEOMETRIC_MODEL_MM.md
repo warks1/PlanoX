@@ -33,7 +33,7 @@ Estas operaciones son el núcleo de edición física, no una conversión de coor
 - Deshacer/rehacer para edición numérica, dibujo, borrado y desplazamiento.
 - Guardado local v2 y exportación `.planox`; recuperación del último proyecto físico local al iniciar.
 
-El editor legacy sigue existiendo para proyectos v1 y documentos `legacy-canvas`. Los dos espacios no se mezclan. La transformación de vista se fija a partir de la geometría inicial de la sesión para evitar que el encuadre cambie mientras se arrastra una entidad. El editor incorpora snap geométrico configurable en mm (1 mm por defecto), aplicable al posicionamiento mediante puntero durante dibujo y arrastre. El snap está separado de la rejilla SVG decorativa y puede desactivarse; la edición numérica directa no se redondea. Con Shift, las líneas se restringen al eje horizontal o vertical dominante y los rectángulos se convierten en cuadrados. Todavía no ofrece cotas asociativas.
+El editor legacy sigue existiendo para proyectos v1 y documentos `legacy-canvas`. Los dos espacios no se mezclan. La transformación de vista se fija a partir de la geometría inicial de la sesión para evitar que el encuadre cambie mientras se arrastra una entidad. El editor incorpora snap geométrico configurable en mm (1 mm por defecto), aplicable al posicionamiento mediante puntero durante dibujo y arrastre. El snap está separado de la rejilla SVG decorativa y puede desactivarse; la edición numérica directa no se redondea. Con Shift, las líneas se restringen al eje horizontal o vertical dominante y los rectángulos se convierten en cuadrados. El documento admite cotas asociativas opcionales y compatibles con proyectos físicos existentes: longitud de línea, ancho/alto de rectángulo y diámetro de círculo. Las cotas referencian IDs de entidades, derivan el valor directamente de la geometría y permiten editar el valor objetivo para modificar la geometría en mm. Al borrar una entidad, se eliminan sus cotas para evitar referencias huérfanas.
 
 La integración acaba de incorporarse y requiere completar CI y pruebas manuales en navegador, tablet y dispositivos con stylus antes de considerarla validada para trabajo de taller.
 
@@ -47,7 +47,7 @@ La importación DXF visual al lienzo legacy y la importación SVG básica no con
 
 1. Añadir pruebas de integración de eventos del editor físico y persistencia local v2.
 2. Completar restricciones geométricas (ángulos, tangencias y relaciones entre entidades) y pruebas de interacción del snap físico.
-3. Añadir cotas asociativas editables y comprobaciones dimensionales.
+3. Ampliar las cotas asociativas con tolerancias, restricciones combinadas y comprobaciones dimensionales; validar la colocación gráfica y legibilidad de anotaciones.
 4. Permitir edición segura de capas y selección múltiple en documentos físicos.
 5. Añadir calibración interactiva por selección de dos puntos en la previsualización DXF.
 6. Validar impresión A4 1:1, DXF y geometría con archivos de referencia antes de habilitar fabricación.
