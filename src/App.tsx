@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { parseDxf } from './dxf';
+import { parseDxf, type DxfParseResult } from './dxf';
+import { calibrateDxfToMillimeters } from './dxf-calibration';
+import { createPhysicalPlanoXProject, serializePlanoXProject } from './project-v2';
 import { dxfInsUnitsToMillimeters } from './geometry';
 import { serializeSvg } from './svg';
 import { isPlanoXProject, type PlanoXProject, type ProjectLayer, type ProjectShape } from './project';
@@ -116,12 +118,17 @@ function App() {
   const [importPreview, setImportPreview] = useState(false);
   const [pendingImportShapes, setPendingImportShapes] = useState<Shape[]>([]);
   const [pendingProject, setPendingProject] = useState<PlanoXProject | null>(null);
+  const [pendingDxf, setPendingDxf] = useState<DxfParseResult | null>(null);
+  const [calibration, setCalibration] = useState({ ax: '', ay: '', bx: '', by: '', distance: '' });
+  const [calibrationError, setCalibrationError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   async function handleImportFile(file?: File) {
     if (!file) return;
     setImportName(file.name);
     setPendingProject(null);
+    setPendingDxf(null);
+    setCalibrationError('');
     setPendingImportShapes([]);
     const ext = file.name.split('.').pop()?.toLowerCase();
     if (ext === 'planox') {
@@ -139,6 +146,7 @@ function App() {
     if (ext === 'dxf') {
       try {
         const parsed = parseDxf(await file.text());
+        setPendingDxf(parsed);
         if (!parsed.primitives.length) throw new Error('No se encontraron entidades DXF compatibles dentro de la sección ENTITIES.');
         const xs = parsed.primitives.flatMap(p => p.type === 'circle' ? [p.x1 - Math.abs(p.x2-p.x1), p.x1 + Math.abs(p.x2-p.x1)] : [p.x1,p.x2]);
         const ys = parsed.primitives.flatMap(p => p.type === 'circle' ? [p.y1 - Math.abs(p.x2-p.x1), p.y1 + Math.abs(p.x2-p.x1)] : [p.y1,p.y2]);
@@ -310,6 +318,39 @@ function App() {
     }
   }
 
+  function exportCalibratedDxfProject() {
+    if (!pendingDxf) return;
+    try {
+      const document = calibrateDxfToMillimeters(pendingDxf, {
+        pointA: { x: Number(calibration.ax), y: Number(calibration.ay) },
+        pointB: { x: Number(calibration.bx), y: Number(calibration.by) },
+        knownDistanceMm: Number(calibration.distance),
+        firstId: 1,
+        layerId: 'imported',
+      });
+      const projectLayers = layers.some(layer => layer.id === 'imported')
+        ? layers
+        : [...layers, { id: 'imported', name: 'Importados', visible: true, locked: false, color: '#16866a' }];
+      const project = createPhysicalPlanoXProject(document, {
+        layers: projectLayers,
+        activeLayerId: 'imported',
+        material,
+        thickness,
+      });
+      const blob = new Blob([serializePlanoXProject(project)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'PlanoX-DXF-calibrado.planox';
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setCalibrationError('');
+      setImportMessage('Calibración correcta. Se ha preparado un proyecto PlanoX v2 con geometría física en mm. Este archivo se puede guardar; la edición directa de documentos v2 en el lienzo todavía está pendiente.');
+    } catch (error) {
+      setCalibrationError(error instanceof Error ? error.message : 'No se pudo calibrar el DXF.');
+    }
+  }
+
   function exportProjectFile() {
     const project: PlanoXProject = {version:1,shapes,layers,activeLayerId,material,thickness};
     const blob = new Blob([JSON.stringify(project,null,2)], {type:'application/json;charset=utf-8'});
@@ -442,7 +483,7 @@ function App() {
         </aside>
       </main>
 
-      {importOpen && <div className="import-backdrop" onClick={() => setImportOpen(false)}><section className="import-dialog" onClick={e => e.stopPropagation()}><div className="import-dialog-head"><div><b>Importar plano</b><span>Previsualiza el archivo y decide cuándo incorporarlo.</span></div><button onClick={() => setImportOpen(false)}>×</button></div><div className="import-drop" onClick={() => fileInputRef.current?.click()}><FilePlus2 size={28}/><b>Seleccionar archivo</b><span>PlanoX, SVG, DXF, PDF, DWG, STEP, PNG o JPEG</span><small>{importName || 'El archivo original no se modifica'}</small><input ref={fileInputRef} type="file" accept=".planox,.svg,.dxf,.pdf,.dwg,.step,.stp,.png,.jpg,.jpeg" hidden onChange={e => handleImportFile(e.target.files?.[0])}/></div>{importPreview && <div className="import-result"><b>Resultado de la lectura</b><p>{importMessage}</p>{pendingImportShapes.length > 0 && <div className="import-preview-count">{pendingImportShapes.length} entidades listas para incorporar</div>}</div>}<div className="import-notice">Importación inicial: SVG básico y DXF ASCII (LINE, CIRCLE, ARC y LWPOLYLINE). DXF binario y entidades avanzadas, DWG, PDF y STEP siguen pendientes. La escala ajustada al lienzo es visual: verifica unidades y cotas antes de fabricar.</div><div className="import-dialog-actions"><button className="print-btn" onClick={() => {setImportOpen(false);setImportName('');}}>Cerrar</button>{pendingProject ? <button className="export-btn" onClick={openPendingProject}>Abrir proyecto y sustituir actual</button> : pendingImportShapes.length > 0 ? <button className="export-btn" onClick={() => {recordHistory();setShapes(current => [...current,...pendingImportShapes]);setLayers(items => items.some(layer => layer.id === 'imported') ? items : [...items,{id:'imported',name:'Importados',visible:true,locked:false,color:'#16866a'}]);setPendingImportShapes([]);setImportMessage('Geometría incorporada al plano. Revisa las dimensiones antes de fabricar.');}}>Añadir al plano</button> : <button className="export-btn" onClick={() => fileInputRef.current?.click()}>Elegir archivo</button>}</div></section></div>}
+      {importOpen && <div className="import-backdrop" onClick={() => setImportOpen(false)}><section className="import-dialog" onClick={e => e.stopPropagation()}><div className="import-dialog-head"><div><b>Importar plano</b><span>Previsualiza el archivo y decide cuándo incorporarlo.</span></div><button onClick={() => setImportOpen(false)}>×</button></div><div className="import-drop" onClick={() => fileInputRef.current?.click()}><FilePlus2 size={28}/><b>Seleccionar archivo</b><span>PlanoX, SVG, DXF, PDF, DWG, STEP, PNG o JPEG</span><small>{importName || 'El archivo original no se modifica'}</small><input ref={fileInputRef} type="file" accept=".planox,.svg,.dxf,.pdf,.dwg,.step,.stp,.png,.jpg,.jpeg" hidden onChange={e => handleImportFile(e.target.files?.[0])}/></div>{importPreview && <div className="import-result"><b>Resultado de la lectura</b><p>{importMessage}</p>{pendingImportShapes.length > 0 && <div className="import-preview-count">{pendingImportShapes.length} entidades listas para incorporar</div>}{pendingDxf && pendingImportShapes.length > 0 && <div className="dxf-calibration"><b>Calibrar escala física (mm)</b><p>Introduce dos puntos que conozcas en las coordenadas originales del DXF y la distancia real entre ellos. No uses coordenadas de pantalla.</p><div className="coordinate-grid"><label>Punto A · X<input type="number" value={calibration.ax} onChange={e => setCalibration(v => ({...v,ax:e.target.value}))}/></label><label>Punto A · Y<input type="number" value={calibration.ay} onChange={e => setCalibration(v => ({...v,ay:e.target.value}))}/></label><label>Punto B · X<input type="number" value={calibration.bx} onChange={e => setCalibration(v => ({...v,bx:e.target.value}))}/></label><label>Punto B · Y<input type="number" value={calibration.by} onChange={e => setCalibration(v => ({...v,by:e.target.value}))}/></label><label>Distancia real (mm)<input type="number" min="0" step="0.01" value={calibration.distance} onChange={e => setCalibration(v => ({...v,distance:e.target.value}))}/></label></div>{calibrationError && <p className="calibration-error">{calibrationError}</p>}<button className="export-btn" onClick={exportCalibratedDxfProject}>Calibrar y guardar proyecto físico (.planox)</button></div>}</div>}<div className="import-notice">Importación inicial: SVG básico y DXF ASCII (LINE, CIRCLE, ARC y LWPOLYLINE). DXF binario y entidades avanzadas, DWG, PDF y STEP siguen pendientes. La escala ajustada al lienzo es visual: verifica unidades y cotas antes de fabricar.</div><div className="import-dialog-actions"><button className="print-btn" onClick={() => {setImportOpen(false);setImportName('');}}>Cerrar</button>{pendingProject ? <button className="export-btn" onClick={openPendingProject}>Abrir proyecto y sustituir actual</button> : pendingImportShapes.length > 0 ? <button className="export-btn" onClick={() => {recordHistory();setShapes(current => [...current,...pendingImportShapes]);setLayers(items => items.some(layer => layer.id === 'imported') ? items : [...items,{id:'imported',name:'Importados',visible:true,locked:false,color:'#16866a'}]);setPendingImportShapes([]);setImportMessage('Geometría incorporada al plano. Revisa las dimensiones antes de fabricar.');}}>Añadir al plano</button> : <button className="export-btn" onClick={() => fileInputRef.current?.click()}>Elegir archivo</button>}</div></section></div>}
       {show3d && <section className="preview-strip"><div className="preview-heading"><div><Box size={17}/> Vista previa 3D <span className="muted">· representación conceptual</span></div><button onClick={() => setShow3d(false)}>Ocultar vista</button></div><div className="preview-content"><div className="metal-part"><div className="metal-base"/><div className="metal-back"/><div className="metal-side"/></div><div className="preview-info"><b>Soporte metálico</b><span>{material} · {thickness} mm</span><span>Modelo preliminar: la geometría 3D paramétrica se incorporará en la siguiente etapa.</span></div></div></section>}
       <footer className="app-footer"><span>PlanoX © 2026</span><span>Diseña. Acota. Desarrolla. Corta. Pliega.</span><span>Ayuda y documentación</span></footer>
     </div>
