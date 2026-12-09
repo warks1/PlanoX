@@ -95,19 +95,30 @@ export function calibrationFactor(measuredDrawingDistance: number, knownDistance
 /** Convierte códigos comunes de $INSUNITS de DXF a la unidad canónica. */
 export function dxfInsUnitsToMillimeters(code: number | null): number | null {
   const factors: Record<number, number> = {
-    1: 25.4,       // inches
-    2: 304.8,      // feet
-    4: 1,          // millimeters
-    5: 10,         // centimeters
-    6: 1000,       // meters
-    8: 0.000001,   // microinches
-    9: 0.001,      // mils
-    10: 1000000,   // kilometers
-    14: 100,       // decimeters
-    15: 10,        // decameters
-    16: 1000,      // hectometers
-    17: 1000000,   // gigameters
-    18: 0.000000001, // micro meters
+    1: 25.4,                 // inches
+    2: 304.8,                // feet
+    3: 1609344,              // miles
+    4: 1,                    // millimeters
+    5: 10,                   // centimeters
+    6: 1000,                 // meters
+    7: 1000000,              // kilometers
+    8: 0.0000254,             // microinches
+    9: 0.0254,                // mils
+    10: 914.4,                // yards
+    11: 0.0000001,             // angstroms
+    12: 0.000001,              // nanometers
+    13: 0.001,                 // microns
+    14: 100,                   // decimeters
+    15: 10000,                 // decameters
+    16: 100000,                // hectometers
+    17: 1000000000,            // gigameters
+    18: 149597870700000,       // astronomical units
+    19: 9460730472580800000,   // light years
+    20: 30856775814913670000,  // parsecs
+    21: 1200 / 3937 * 1000,    // US survey feet
+    22: 100 / 3937 * 1000,     // US survey inches
+    23: 3600 / 3937 * 1000,   // US survey yards
+    24: 6336000 / 3937 * 1000, // US survey miles
   };
   return code === null ? null : (factors[code] ?? null);
 }
