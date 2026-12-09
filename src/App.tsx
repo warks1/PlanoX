@@ -173,6 +173,20 @@ function App() {
     setDrawing(false);
   }
 
+  function exportSvg() {
+    const elements = shapes.map(shape => {
+      if (shape.type === 'line') return `<line x1="${shape.x1}" y1="${shape.y1}" x2="${shape.x2}" y2="${shape.y2}" />`;
+      if (shape.type === 'rect') return `<rect x="${Math.min(shape.x1,shape.x2)}" y="${Math.min(shape.y1,shape.y2)}" width="${Math.abs(shape.x2-shape.x1)}" height="${Math.abs(shape.y2-shape.y1)}" />`;
+      return `<circle cx="${shape.x1}" cy="${shape.y1}" r="${Math.hypot(shape.x2-shape.x1,shape.y2-shape.y1)}" />`;
+    }).join('\\n  ');
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>\\n<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">\\n  <g fill="none" stroke="#1458b8" stroke-width="1">${elements}\\n  </g>\\n</svg>`;
+    const blob = new Blob([svg], {type:'image/svg+xml;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = 'PlanoX-plano.svg'; anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
   function updateSelectedCoordinate(key: 'x1' | 'y1' | 'x2' | 'y2', value: string) {
     const number = Number(value);
     if (!Number.isFinite(number) || selectedId === null) return;
@@ -271,7 +285,7 @@ function App() {
           {mode === 'laser' && <div className="property-block"><label>Preparación láser</label><div className="mini-property"><span>Contorno</span><b>Exterior + interior</b></div><div className="mini-property"><span>Unidades</span><b>Milímetros</b></div></div>}
           <div className="property-block"><label>Vistas del plano</label><div className="segmented"><button className={!show3d ? 'on' : ''} onClick={() => setShow3d(false)}>2D</button><button className={show3d ? 'on' : ''} onClick={() => setShow3d(true)}>2D + 3D</button></div></div>
           <div className="property-block"><label>Acotación</label><label className="check-row"><input type="checkbox" defaultChecked/> Cotas generales</label><label className="check-row"><input type="checkbox" defaultChecked/> Cotas de fabricación</label><label className="check-row"><input type="checkbox" defaultChecked={mode === 'bend'}/> Cotas de plegado</label></div>
-          <div className="panel-bottom"><button className="export-btn"><Download size={17}/> Exportar plano</button><button className="print-btn"><Printer size={16}/> Preparar impresión</button></div>
+          <div className="panel-bottom"><button className="export-btn" onClick={exportSvg}><Download size={17}/> Exportar SVG</button><button className="print-btn"><Printer size={16}/> Preparar impresión</button></div>
         </aside>
       </main>
 
