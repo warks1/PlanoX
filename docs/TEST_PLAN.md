@@ -56,4 +56,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores están pendientes de ejecución. La batería anterior contenía 58 pruebas unitarias; se han añadido pruebas automatizadas específicas del planificador A4 1:1. La ejecución CI debe confirmar el recuento y la compilación del commit actualizado. Las pruebas manuales siguen pendientes.
+Las pruebas manuales anteriores están pendientes de ejecución. La ejecución CI #177 (commit 31418a1) ha superado auditoría de dependencias, 66 pruebas unitarias y type-check/build. Ocho pruebas nuevas cubren el planificador A4 1:1. Las pruebas manuales y la validación física de impresoras siguen pendientes.
