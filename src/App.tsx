@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { parseDxf } from './dxf';
 import {
   Activity, Box, ChevronDown, Circle, Cloud, Command, Copy, Download,
   FilePlus2, FolderOpen, Grid2X2, Layers, Maximize2, Minus, MousePointer2,
@@ -39,8 +40,37 @@ function App() {
     if (!file) return;
     setImportName(file.name);
     const ext = file.name.split('.').pop()?.toLowerCase();
+    if (ext === 'dxf') {
+      try {
+        const parsed = parseDxf(await file.text());
+        if (!parsed.primitives.length) throw new Error('No se encontraron entidades DXF compatibles dentro de la sección ENTITIES.');
+        const xs = parsed.primitives.flatMap(p => p.type === 'circle' ? [p.x1 - Math.abs(p.x2-p.x1), p.x1 + Math.abs(p.x2-p.x1)] : [p.x1,p.x2]);
+        const ys = parsed.primitives.flatMap(p => p.type === 'circle' ? [p.y1 - Math.abs(p.x2-p.x1), p.y1 + Math.abs(p.x2-p.x1)] : [p.y1,p.y2]);
+        const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+        const spanX = Math.max(maxX-minX, 1), spanY = Math.max(maxY-minY, 1);
+        const scale = Math.min(720/spanX, 420/spanY);
+        const offsetX = (800-spanX*scale)/2, offsetY = (500-spanY*scale)/2;
+        const imported: Shape[] = parsed.primitives.map(p => {
+          const id = nextId.current++;
+          const tx = (x:number) => offsetX + (x-minX)*scale;
+          const ty = (y:number) => offsetY + (maxY-y)*scale;
+          return p.type === 'circle'
+            ? { id, type:'circle', x1:tx(p.x1), y1:ty(p.y1), x2:tx(p.x1 + Math.abs(p.x2-p.x1)), y2:ty(p.y1) }
+            : { id, type:'line', x1:tx(p.x1), y1:ty(p.y1), x2:tx(p.x2), y2:ty(p.y2) };
+        });
+        setPendingImportShapes(imported);
+        const unitNames: Record<number,string> = {1:'pulgadas',2:'pies',4:'milímetros',5:'centímetros',6:'metros'};
+        const unitText = parsed.unitsCode === null ? 'unidades no declaradas' : (unitNames[parsed.unitsCode] || 'código de unidad ' + parsed.unitsCode);
+        const warnings = parsed.unsupported.length ? ' Entidades no interpretadas: ' + parsed.unsupported.join(', ') + '.' : '';
+        setImportMessage(imported.length + ' segmentos/figuras detectados. Unidades DXF: ' + unitText + '. La geometría se ajustó visualmente al lienzo; confirma la escala real antes de fabricar.' + warnings);
+      } catch (error) {
+        setImportMessage(error instanceof Error ? error.message : 'No se pudo leer el DXF.');
+      }
+      setImportPreview(true);
+      return;
+    }
     if (ext !== 'svg') {
-      setImportMessage(ext === 'dxf' ? 'DXF detectado. La lectura geométrica DXF aún no está implementada; no se ha modificado el plano.' : 'Formato detectado. Todavía no se puede convertir a geometría editable. El original se conserva sin cambios.');
+      setImportMessage('Formato detectado. Todavía no se puede convertir a geometría editable. El original se conserva sin cambios.');
       setImportPreview(true);
       return;
     }
