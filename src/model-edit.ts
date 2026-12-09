@@ -50,5 +50,9 @@ export function addCadShape(document: CadDocument, shape: CadShape): CadDocument
 export function deleteCadShape(document: CadDocument, id: number): CadDocument {
   assertDocument(document);
   if (!document.shapes.some(shape => shape.id === id)) throw new Error('No existe la entidad que se quiere eliminar.');
-  return { ...document, shapes: document.shapes.filter(shape => shape.id !== id).map(shape => ({ ...shape })) };
+  return {
+    ...document,
+    shapes: document.shapes.filter(shape => shape.id !== id).map(shape => ({ ...shape })),
+    ...(document.dimensions ? { dimensions: document.dimensions.filter(dimension => dimension.shapeId !== id).map(dimension => ({ ...dimension })) } : {}),
+  };
 }
