@@ -40,4 +40,9 @@ describe('validación del archivo PlanoX', () => {
     expect(isPlanoXProject({ ...validProject, thickness: '' })).toBe(false);
     expect(isPlanoXProject({ ...validProject, thickness: '0' })).toBe(false);
   });
+
+  it('rechaza colores de capa que no sean hexadecimal seguro', () => {
+    const invalid = { ...validProject, layers: [{ ...validProject.layers[0], color: 'url(javascript:alert(1))' }] };
+    expect(isPlanoXProject(invalid)).toBe(false);
+  });
 });
