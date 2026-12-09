@@ -35,4 +35,8 @@ describe('exportación SVG', () => {
       { id: 7, type: 'line', x1: Number.NaN, y1: 0, x2: 1, y2: 1, layerId: 'cut' },
     ], layers)).toThrow('coordenadas no finitas');
   });
+
+  it('rechaza colores no seguros en capas', () => {
+    expect(() => serializeSvg([], [{ ...layers[0], color: 'url(javascript:alert(1))' }])).toThrow('color');
+  });
 });
