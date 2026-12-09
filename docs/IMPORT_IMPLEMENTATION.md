@@ -78,3 +78,8 @@ Las cifras de coordenadas editables en el panel son coordenadas del lienzo SVG, 
 - Al abrir la aplicación se intenta recuperar el último documento guardado.
 - Se valida la estructura básica de los datos antes de cargarlos; si el almacenamiento falla o contiene datos inválidos, se conserva un documento nuevo.
 - El guardado es local a ese navegador/dispositivo. No existe todavía sincronización en la nube, gestión de varios proyectos ni control de versiones.
+
+
+### Ajuste SVG de coordenadas
+
+El importador SVG básico ahora interpreta el origen y las dimensiones del atributo viewBox, conserva la proporción del dibujo al encajarlo en el lienzo y centra el resultado. Continúan sin procesarse transformaciones SVG, grupos con estilos heredados, paths, curvas complejas, símbolos, texto y unidades físicas CSS; por ello la importación sigue siendo parcial y visual.
