@@ -45,21 +45,38 @@ function App() {
   const [material, setMaterial] = useState('Acero S235');
   const [show3d, setShow3d] = useState(true);
   const [saved, setSaved] = useState(false);
+  const [physicalDocument, setPhysicalDocument] = useState<CadDocument | null>(null);
   const [projectReady, setProjectReady] = useState(false);
   const projectJustLoaded = useRef(true);
   useEffect(() => {
     try {
-      const raw = localStorage.getItem('planox-project-v1');
-      if (raw) {
-        const project: unknown = JSON.parse(raw);
-        if (isPlanoXProject(project)) {
-          setShapes(project.shapes);
+      let loadedPhysical = false;
+      const rawV2 = localStorage.getItem('planox-project-v2');
+      if (rawV2) {
+        const project: unknown = JSON.parse(rawV2);
+        if (isPlanoXProjectV2(project) && project.geometry.space === 'mm') {
+          setPhysicalDocument(project.geometry.document);
           setLayers(project.layers);
           setActiveLayerId(project.activeLayerId);
           setMaterial(project.material);
           setThickness(project.thickness);
-          nextId.current = Math.max(0, ...project.shapes.map(shape => shape.id)) + 1;
           setSaved(true);
+          loadedPhysical = true;
+        }
+      }
+      if (!loadedPhysical) {
+        const raw = localStorage.getItem('planox-project-v1');
+        if (raw) {
+          const project: unknown = JSON.parse(raw);
+          if (isPlanoXProject(project)) {
+            setShapes(project.shapes);
+            setLayers(project.layers);
+            setActiveLayerId(project.activeLayerId);
+            setMaterial(project.material);
+            setThickness(project.thickness);
+            nextId.current = Math.max(0, ...project.shapes.map(shape => shape.id)) + 1;
+            setSaved(true);
+          }
         }
       }
     } catch { /* Si el almacenamiento está dañado, se conserva el documento nuevo. */ }
@@ -121,7 +138,6 @@ function App() {
   const [pendingImportShapes, setPendingImportShapes] = useState<Shape[]>([]);
   const [pendingProject, setPendingProject] = useState<PlanoXProject | null>(null);
   const [pendingPhysicalProject, setPendingPhysicalProject] = useState<PlanoXProjectV2 | null>(null);
-  const [physicalDocument, setPhysicalDocument] = useState<CadDocument | null>(null);
   const [pendingDxf, setPendingDxf] = useState<DxfParseResult | null>(null);
   const [calibration, setCalibration] = useState({ ax: '', ay: '', bx: '', by: '', distance: '' });
   const [calibrationError, setCalibrationError] = useState('');
