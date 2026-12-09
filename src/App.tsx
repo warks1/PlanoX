@@ -28,6 +28,41 @@ function App() {
   const [unit, setUnit] = useState('mm');
   const [activeView, setActiveView] = useState('Plano');
   const [saved, setSaved] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importMessage, setImportMessage] = useState('');
+  const [importName, setImportName] = useState('');
+  const [importPreview, setImportPreview] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleImportFile(file?: File) {
+    if (!file) return;
+    setImportName(file.name);
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    if (ext !== 'svg') {
+      setImportMessage(ext === 'dxf' ? 'DXF detectado. La lectura geométrica DXF aún no está implementada; no se ha modificado el plano.' : 'Formato detectado. Todavía no se puede convertir a geometría editable. El original se conserva sin cambios.');
+      setImportPreview(true);
+      return;
+    }
+    try {
+      const doc = new DOMParser().parseFromString(await file.text(), 'image/svg+xml');
+      if (doc.querySelector('parsererror')) throw new Error('El SVG no es válido.');
+      const root = doc.documentElement;
+      const vb = (root.getAttribute('viewBox') || '0 0 800 500').trim().split(/[ ,]+/).map(Number);
+      const width = Number(root.getAttribute('width')) || vb[2] || 800;
+      const height = Number(root.getAttribute('height')) || vb[3] || 500;
+      const sx = 800 / width, sy = 500 / height;
+      const imported: Shape[] = [];
+      const add = (type: Shape['type'], x1:number, y1:number, x2:number, y2:number) => imported.push({id: nextId.current++,type,x1:x1*sx,y1:y1*sy,x2:x2*sx,y2:y2*sy});
+      doc.querySelectorAll('rect').forEach(el => { const x=Number(el.getAttribute('x')||0),y=Number(el.getAttribute('y')||0); add('rect',x,y,x+Number(el.getAttribute('width')||0),y+Number(el.getAttribute('height')||0)); });
+      doc.querySelectorAll('line').forEach(el => add('line',Number(el.getAttribute('x1')||0),Number(el.getAttribute('y1')||0),Number(el.getAttribute('x2')||0),Number(el.getAttribute('y2')||0)));
+      doc.querySelectorAll('circle').forEach(el => { const x=Number(el.getAttribute('cx')||0),y=Number(el.getAttribute('cy')||0),radius=Number(el.getAttribute('r')||0); add('circle',x,y,x+radius,y); });
+      if (!imported.length) throw new Error('No se encontraron rectángulos, líneas o círculos básicos. Las rutas SVG complejas aún no se convierten.');
+      setShapes(current => [...current,...imported]);
+      setImportMessage(imported.length + ' elementos básicos importados. Comprueba escala, unidades y dimensiones antes de fabricar.');
+      setImportPreview(true);
+    } catch (error) { setImportMessage(error instanceof Error ? error.message : 'No se pudo leer el archivo.'); setImportPreview(true); }
+  }
+
   const svgRef = useRef<SVGSVGElement>(null);
   const nextId = useRef(4);
 
@@ -82,7 +117,7 @@ function App() {
         <div className="brand"><div className="brand-mark">X</div><span>Plano<span className="brand-x">X</span></span></div>
         <nav className="main-nav">
           <button className="nav-item active"><Grid2X2 size={16}/> Inicio</button>
-          <button className="nav-item"><FolderOpen size={16}/> Proyectos</button>
+          <button className="nav-item" onClick={() => {setImportOpen(true);setImportPreview(false);setImportMessage('');}}><FolderOpen size={16}/> Importar plano</button>
           <button className="nav-item"><Layers size={16}/> Biblioteca</button>
           <button className="nav-item"><Settings2 size={16}/> Ajustes</button>
         </nav>
@@ -163,6 +198,7 @@ function App() {
         </aside>
       </main>
 
+      {importOpen && <div className="import-backdrop" onClick={() => setImportOpen(false)}><section className="import-dialog" onClick={e => e.stopPropagation()}><div className="import-dialog-head"><div><b>Importar plano</b><span>Previsualiza el archivo y decide cuándo incorporarlo.</span></div><button onClick={() => setImportOpen(false)}>×</button></div><div className="import-drop" onClick={() => fileInputRef.current?.click()}><FilePlus2 size={28}/><b>Seleccionar archivo</b><span>SVG, DXF, PDF, DWG, STEP, PNG o JPEG</span><small>{importName || 'El archivo original no se modifica'}</small><input ref={fileInputRef} type="file" accept=".svg,.dxf,.pdf,.dwg,.step,.stp,.png,.jpg,.jpeg" hidden onChange={e => handleImportFile(e.target.files?.[0])}/></div>{importPreview && <div className="import-result"><b>Resultado de la lectura</b><p>{importMessage}</p></div>}<div className="import-notice">En esta versión solo se convierten elementos SVG básicos (rectángulos, líneas y círculos). El soporte completo de DXF/DWG/PDF/STEP está pendiente. Verifica siempre unidades, escala y cotas.</div><div className="import-dialog-actions"><button className="print-btn" onClick={() => {setImportOpen(false);setImportName('');}}>Cerrar</button><button className="export-btn" onClick={() => fileInputRef.current?.click()}>Elegir archivo</button></div></section></div>}
       {show3d && <section className="preview-strip"><div className="preview-heading"><div><Box size={17}/> Vista previa 3D <span className="muted">· representación conceptual</span></div><button onClick={() => setShow3d(false)}>Ocultar vista</button></div><div className="preview-content"><div className="metal-part"><div className="metal-base"/><div className="metal-back"/><div className="metal-side"/></div><div className="preview-info"><b>Soporte metálico</b><span>{material} · {thickness} mm</span><span>Modelo preliminar: la geometría 3D paramétrica se incorporará en la siguiente etapa.</span></div></div></section>}
       <footer className="app-footer"><span>PlanoX © 2026</span><span>Diseña. Acota. Desarrolla. Corta. Pliega.</span><span>Ayuda y documentación</span></footer>
     </div>
