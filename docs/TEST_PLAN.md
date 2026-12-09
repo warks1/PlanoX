@@ -14,6 +14,18 @@ Este documento separa las pruebas de compilación de la validación funcional en
 - [ ] Integración de la conversión DXF a coordenadas físicas dentro del editor.
 - [ ] Pruebas de regresión de importación/exportación.
 
+## Pruebas dimensionales y de impresión (pendientes)
+
+- [ ] Comprobar que todas las cotas se calculan desde geometría en mm y no desde coordenadas SVG/píxeles.
+- [ ] Cambiar una geometría y verificar que sus cotas asociativas se actualizan correctamente.
+- [ ] Verificar distancias, radios, diámetros y ángulos con valores de referencia conocidos.
+- [ ] Verificar precisión decimal y redondeo sin alterar la geometría maestra.
+- [ ] Detectar cotas incompatibles/redundantes y geometría no calibrada.
+- [ ] Comprobar el encaje 1:1 en A4 en ambas orientaciones, incluidos márgenes y área imprimible.
+- [ ] Rechazar 1:1 si la pieza no cabe o las unidades no están calibradas; no aplicar reducción automática.
+- [ ] Verificar que PDF/impresión conserva tamaño real al 100 % y que la regla de control mide 100 mm.
+- [ ] Probar impresoras/controladores distintos y documentar desviaciones de escala.
+
 ## Pruebas manuales del editor 2D
 
 - [ ] Dibujar línea, rectángulo y círculo con ratón.
