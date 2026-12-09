@@ -6,11 +6,23 @@ export type CadShape =
   | { id: number; type: 'line' | 'rect'; x1: number; y1: number; x2: number; y2: number; layerId: string }
   | { id: number; type: 'circle'; cx: number; cy: number; radius: number; layerId: string };
 
+export type CadDimensionKind = 'line-length' | 'rect-width' | 'rect-height' | 'circle-diameter';
+
+/** Cota asociativa: referencia una entidad y deriva su valor de la geometría. */
+export type CadDimension = {
+  id: number;
+  shapeId: number;
+  kind: CadDimensionKind;
+  precision: number;
+};
+
 export type CadDocument = {
   schemaVersion: 1;
   units: 'mm';
   calibrated: boolean;
   shapes: CadShape[];
+  /** Opcional para mantener compatibilidad con documentos v2 ya guardados. */
+  dimensions?: CadDimension[];
 };
 
 export type CalibrationReference = {
@@ -125,6 +137,35 @@ export function validateCadDocument(document: CadDocument): string[] {
     }
     if (typeof shape.layerId !== 'string' || !shape.layerId.trim()) {
       errors.push('Hay entidades sin capa asignada.');
+    }
+  }
+  if (document.dimensions !== undefined) {
+    if (!Array.isArray(document.dimensions)) {
+      errors.push('La lista de cotas asociativas no es válida.');
+    } else {
+      const dimensionIds = new Set<number>();
+      for (const candidate of document.dimensions as unknown[]) {
+        if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+          errors.push('Hay una cota con estructura inválida.');
+          continue;
+        }
+        const dimension = candidate as Record<string, unknown>;
+        if (!Number.isInteger(dimension.id) || (dimension.id as number) <= 0 || dimensionIds.has(dimension.id as number)) {
+          errors.push('Hay identificadores de cota inválidos o duplicados.');
+        }
+        if (Number.isInteger(dimension.id)) dimensionIds.add(dimension.id as number);
+        const target = document.shapes.find(shape => shape.id === dimension.shapeId);
+        if (!target) errors.push('Hay una cota que referencia una entidad inexistente.');
+        const compatible = target && (
+          (dimension.kind === 'line-length' && target.type === 'line') ||
+          ((dimension.kind === 'rect-width' || dimension.kind === 'rect-height') && target.type === 'rect') ||
+          (dimension.kind === 'circle-diameter' && target.type === 'circle')
+        );
+        if (!compatible) errors.push('Hay una cota incompatible con el tipo de entidad.');
+        if (!Number.isInteger(dimension.precision) || (dimension.precision as number) < 0 || (dimension.precision as number) > 4) {
+          errors.push('La precisión de una cota debe estar entre 0 y 4 decimales.');
+        }
+      }
     }
   }
   return [...new Set(errors)];
