@@ -11,7 +11,9 @@ Este documento separa las pruebas de compilación de la validación funcional en
 - [x] Conversión aislada de DXF a mm cuando INSUNITS es conocido (milímetros y pulgadas).
 - [x] Proyección mm → lienzo con pruebas de escala, inversión del eje Y, centrado y validación de geometría.
 - [x] Esquema PlanoX v2 con pruebas de migración v1 sin asignar unidades implícitas y validación de documentos físicos.
+- [x] Planificador de mosaico A4 1:1: orientación, márgenes, solape, cobertura geométrica y bloqueo de documentos no calibrados.
 - [ ] Integración de la conversión DXF a coordenadas físicas dentro del editor.
+- [ ] Generación de PDF con páginas mosaico, marcas de unión y regla de comprobación.
 - [ ] Pruebas de regresión de importación/exportación.
 
 ## Pruebas dimensionales y de impresión (pendientes)
@@ -22,7 +24,8 @@ Este documento separa las pruebas de compilación de la validación funcional en
 - [ ] Verificar precisión decimal y redondeo sin alterar la geometría maestra.
 - [ ] Detectar cotas incompatibles/redundantes y geometría no calibrada.
 - [ ] Comprobar el encaje 1:1 en A4 en ambas orientaciones, incluidos márgenes y área imprimible.
-- [ ] Rechazar 1:1 si la pieza no cabe o las unidades no están calibradas; no aplicar reducción automática.
+- [ ] Comprobar el solape y la alineación del mosaico montando las hojas impresas.
+- [ ] Rechazar 1:1 si las unidades no están calibradas; no aplicar reducción automática.
 - [ ] Verificar que PDF/impresión conserva tamaño real al 100 % y que la regla de control mide 100 mm.
 - [ ] Probar impresoras/controladores distintos y documentar desviaciones de escala.
 
@@ -53,4 +56,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores están pendientes de ejecución. La batería actual contiene 55 pruebas unitarias distribuidas entre geometría, modelo físico, conversión DXF, parser DXF, proyección del lienzo, proyectos v1/v2 y SVG. La ejecución CI #165 ha superado instalación, auditoría de seguridad, pruebas y compilación, incluyendo calibración de DXF sin INSUNITS mediante referencia explícita. Las pruebas manuales siguen pendientes. Las pruebas manuales siguen pendientes.
+Las pruebas manuales anteriores están pendientes de ejecución. La batería anterior contenía 58 pruebas unitarias; se han añadido pruebas automatizadas específicas del planificador A4 1:1. La ejecución CI debe confirmar el recuento y la compilación del commit actualizado. Las pruebas manuales siguen pendientes.
