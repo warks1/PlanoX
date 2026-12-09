@@ -56,6 +56,3 @@ export function cadShapeToViewportShape(shape: CadShape, transform: ViewportTran
   return { id: shape.id, type: shape.type, x1: a.x, y1: a.y, x2: b.x, y2: b.y, layerId: shape.layerId };
 }
 
-function cadShapeToViewportShape(shape: CadShape, transform: ViewportTransform): ProjectShape {
-  return cadShapeToViewportShape(shape, transform);
-}
