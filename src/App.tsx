@@ -56,19 +56,15 @@ function App() {
     try {
       const raw = localStorage.getItem('planox-project-v1');
       if (raw) {
-        const project = JSON.parse(raw) as { shapes?: Shape[]; layers?: DrawingLayer[]; activeLayerId?: string; material?: string; thickness?: string };
-        if (Array.isArray(project.shapes) && Array.isArray(project.layers) && project.layers.length > 0) {
-          const validShapes = project.shapes.every(shape => Number.isInteger(shape.id) && ['line','rect','circle'].includes(shape.type) && [shape.x1,shape.y1,shape.x2,shape.y2].every(Number.isFinite) && typeof shape.layerId === 'string');
-          const validLayers = project.layers.every(layer => typeof layer.id === 'string' && typeof layer.name === 'string' && typeof layer.visible === 'boolean' && typeof layer.locked === 'boolean' && typeof layer.color === 'string');
-          if (validShapes && validLayers) {
-            setShapes(project.shapes);
-            setLayers(project.layers);
-            setActiveLayerId(project.layers.some(layer => layer.id === project.activeLayerId) ? project.activeLayerId! : project.layers[0].id);
-            if (typeof project.material === 'string') setMaterial(project.material);
-            if (typeof project.thickness === 'string' && Number.isFinite(Number(project.thickness))) setThickness(project.thickness);
-            nextId.current = Math.max(0, ...project.shapes.map(shape => shape.id)) + 1;
-            setSaved(true);
-          }
+        const project: unknown = JSON.parse(raw);
+        if (isPlanoXProject(project)) {
+          setShapes(project.shapes);
+          setLayers(project.layers);
+          setActiveLayerId(project.activeLayerId);
+          setMaterial(project.material);
+          setThickness(project.thickness);
+          nextId.current = Math.max(0, ...project.shapes.map(shape => shape.id)) + 1;
+          setSaved(true);
         }
       }
     } catch { /* Si el almacenamiento está dañado, se conserva el documento nuevo. */ }
