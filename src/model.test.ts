@@ -73,8 +73,8 @@ describe('modelo CAD físico en milímetros', () => {
     const valid: CadDocument = { ...doc, dimensions: [{ id: 1, shapeId: 1, kind: 'line-length', precision: 2 }] };
     expect(validateCadDocument(valid)).toEqual([]);
     expect(validateCadDocument({ ...valid, dimensions: [{ ...valid.dimensions![0], shapeId: 999 }] })).not.toEqual([]);
-    expect(validateCadDocument({ ...valid, dimensions: [{ ...valid.dimensions[0], kind: 'circle-diameter' }] })).not.toEqual([]);
-    expect(validateCadDocument({ ...valid, dimensions: [{ ...valid.dimensions[0], precision: 8 }] })).not.toEqual([]);
+    expect(validateCadDocument({ ...valid, dimensions: [{ ...valid.dimensions![0], kind: 'circle-diameter' }] })).not.toEqual([]);
+    expect(validateCadDocument({ ...valid, dimensions: [{ ...valid.dimensions![0], precision: 8 }] })).not.toEqual([]);
   });
 
 });
