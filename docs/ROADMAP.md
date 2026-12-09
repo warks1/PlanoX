@@ -13,7 +13,8 @@
 - [x] Ajuste opcional a rejilla menor de 20 unidades internas.
 - [x] Zoom con botones y rueda del ratón, sin alterar coordenadas.
 - [ ] Restricciones horizontales/verticales y rejilla con unidades físicas.
-- Cotas asociativas y entrada numérica exacta.
+- [ ] Cotas asociativas reales derivadas del modelo físico en mm, con entrada numérica, tolerancias y detección de contradicciones.
+- [ ] Comprobaciones dimensionales antes de guardar/exportar/imprimir; nunca usar píxeles como fuente de cotas.
 - [x] Capas básicas: crear, activar, ocultar, bloquear y asignar entidades.
 - [x] Deshacer/rehacer básico para cambios geométricos.
 - [x] Guardado local y archivo portátil .planox con validación.
@@ -54,7 +55,10 @@
 - Vistas ortogonales, isométrica, sección y detalle.
 - Cotas generales, de fabricación y de plegado.
 - Cajetín, revisiones, formatos A4/A3/A2 y escalas.
-- PDF imprimible y plantillas por cliente.
+- [ ] Impresión de plantilla A4 a escala 1:1 cuando la pieza completa quepa en el área imprimible real.
+- [ ] Previsualización de impresión con márgenes, orientación, escala 100 %, aviso contra «ajustar a página» y regla de comprobación de 100 mm.
+- [ ] Bloquear la impresión 1:1 cuando no haya calibración física fiable o la pieza exceda el área imprimible; no reducirla silenciosamente.
+- [ ] PDF imprimible y plantillas por cliente.
 
 ## Etapa 5 — Multiplataforma y producción
 - PWA instalable para validación móvil.
