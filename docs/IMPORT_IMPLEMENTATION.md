@@ -170,7 +170,7 @@ Se ha añadido `src/dxf-physical.ts` con `dxfToCadDocument`:
 - La calibración aplica una escala uniforme y traslada el primer punto al origen. No corrige rotación, perspectiva ni deformación.
 - El usuario debe verificar la distancia de referencia y otras cotas del plano original.
 
-Este es un puente de datos para una futura interfaz de calibración; todavía no está conectado al diálogo de importación de `App.tsx`. El flujo visual actual de importación DXF no cambia.
+El diálogo de importación de `App.tsx` ya ofrece campos para introducir las coordenadas originales de los dos puntos y la distancia real en mm. Al confirmar, descarga un proyecto nativo PlanoX v2 con geometría física calibrada. La selección gráfica de puntos directamente sobre una previsualización todavía está pendiente, y el editor principal aún no abre/edita geometría v2.
 
 
 ### Conversión DXF calibrada por dos puntos (módulo aislado)
