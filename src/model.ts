@@ -84,22 +84,48 @@ export function cadShapeToProjectShape(shape: CadShape): ProjectShape {
   return { ...shape };
 }
 
-/** Comprueba que las dimensiones de un documento estén dentro de tolerancias configuradas. */
+/** Valida un documento físico, incluyendo datos externos aún no tipados. */
 export function validateCadDocument(document: CadDocument): string[] {
   const errors: string[] = [];
+  if (!document || typeof document !== 'object' || Array.isArray(document)) {
+    return ['El documento CAD no tiene una estructura válida.'];
+  }
   if (document.schemaVersion !== 1) errors.push('Versión de documento no compatible.');
   if (document.units !== 'mm') errors.push('La unidad maestra debe ser milímetros.');
-  if (!document.calibrated) errors.push('El documento todavía no está calibrado.');
+  if (document.calibrated !== true) errors.push('El documento todavía no está calibrado.');
+  if (!Array.isArray(document.shapes)) {
+    errors.push('La lista de entidades del documento no es válida.');
+    return [...new Set(errors)];
+  }
+
   const ids = new Set<number>();
-  for (const shape of document.shapes) {
-    if (!Number.isInteger(shape.id) || shape.id <= 0 || ids.has(shape.id)) errors.push('Hay identificadores de entidad inválidos o duplicados.');
-    ids.add(shape.id);
+  for (const candidate of document.shapes as unknown[]) {
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+      errors.push('Hay una entidad con estructura inválida.');
+      continue;
+    }
+    const shape = candidate as Record<string, unknown>;
+    if (shape.type !== 'line' && shape.type !== 'rect' && shape.type !== 'circle') {
+      errors.push('Hay una entidad de tipo no compatible.');
+      continue;
+    }
+    if (!Number.isInteger(shape.id) || (shape.id as number) <= 0 || ids.has(shape.id as number)) {
+      errors.push('Hay identificadores de entidad inválidos o duplicados.');
+    }
+    if (Number.isInteger(shape.id)) ids.add(shape.id as number);
+
     const dimensions = shape.type === 'circle'
       ? [shape.cx, shape.cy, shape.radius]
       : [shape.x1, shape.y1, shape.x2, shape.y2];
-    if (!dimensions.every(Number.isFinite)) errors.push('Hay coordenadas o dimensiones no finitas.');
-    if (shape.type === 'circle' && shape.radius <= 0) errors.push('Hay círculos con radio nulo o negativo.');
-    if (!shape.layerId) errors.push('Hay entidades sin capa asignada.');
+    if (!dimensions.every(value => typeof value === 'number' && Number.isFinite(value))) {
+      errors.push('Hay coordenadas o dimensiones no finitas.');
+    }
+    if (shape.type === 'circle' && typeof shape.radius === 'number' && shape.radius <= 0) {
+      errors.push('Hay círculos con radio nulo o negativo.');
+    }
+    if (typeof shape.layerId !== 'string' || !shape.layerId.trim()) {
+      errors.push('Hay entidades sin capa asignada.');
+    }
   }
   return [...new Set(errors)];
 }
