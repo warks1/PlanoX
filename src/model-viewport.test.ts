@@ -32,6 +32,13 @@ describe('transformación del modelo físico a la vista', () => {
     expect(fitCadDocumentToViewport({ ...document, shapes: [] }, { width: 800, height: 500 }).shapes).toEqual([]);
   });
 
+  it('rechaza radios negativos y coordenadas no finitas antes de proyectar', () => {
+    const invalidCircle: CadDocument = { ...document, shapes: [{ id: 1, type: 'circle', cx: 0, cy: 0, radius: -3, layerId: 'cut' }] };
+    const invalidLine: CadDocument = { ...document, shapes: [{ id: 1, type: 'line', x1: Number.NaN, y1: 0, x2: 1, y2: 1, layerId: 'cut' }] };
+    expect(() => fitCadDocumentToViewport(invalidCircle, { width: 800, height: 500 })).toThrow();
+    expect(() => fitCadDocumentToViewport(invalidLine, { width: 800, height: 500 })).toThrow();
+  });
+
   it('rechaza tamaños y márgenes inválidos', () => {
     expect(() => fitCadDocumentToViewport(document, { width: 0, height: 500 })).toThrow();
     expect(() => fitCadDocumentToViewport(document, { width: 100, height: 100, padding: 50 })).toThrow();
