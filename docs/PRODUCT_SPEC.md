@@ -33,8 +33,27 @@ La importación y edición de planos de terceros es una función central del pro
 - Pointer Events como abstracción común; distinguir pointerType (mouse, touch, pen).
 - En táctil, reservar gesto de dos dedos para desplazar/zoom y un dedo para dibujar o seleccionar según herramienta activa.
 
-## Plano técnico
-Vistas 2D/3D seleccionables, acotación general y específica por proceso, material, espesor, referencia, revisión, escala y cajetín.
+## Plano técnico y precisión dimensional
+Las cotas y medidas son información de fabricación y deben derivarse siempre de la geometría física maestra en milímetros; nunca deben ser textos decorativos ni calcularse desde píxeles o coordenadas de pantalla.
+
+- Mantener una única fuente geométrica en mm y conversiones explícitas entre espacio físico, vista y papel.
+- Cotas asociativas: actualizar valor y posición al modificar la geometría; distinguir cotas conducidas (medición) y cotas controladas (restricciones), sin permitir contradicciones silenciosas.
+- Entrada numérica con unidades explícitas, precisión decimal configurable y reglas de redondeo documentadas. No redondear la geometría interna para mostrar una cota más cómoda.
+- Verificar cierres, radios, diámetros, ángulos, distancias, paralelismo/perpendicularidad y tolerancias cuando correspondan; señalar cotas redundantes, incompatibles o fuera de tolerancia.
+- Mostrar unidad, escala, tolerancia y estado de calibración. Los planos importados sin unidades fiables no pueden presentarse como dimensionalmente verificados hasta calibrarlos.
+- Antes de imprimir o exportar, ejecutar una comprobación de cotas, escala, límites de página, unidades y geometría; mostrar errores y advertencias concretos.
+
+## Impresión a escala real en A4
+Además de los planos técnicos habituales, ofrecer una impresión de plantilla física de la pieza a escala 1:1 cuando toda la geometría que se debe representar quepa en el área imprimible de una hoja DIN A4 (210 × 297 mm), teniendo en cuenta márgenes, orientación y espacio requerido por marcas o referencias.
+
+- Ofrecer una salida separada de plantilla 1:1, sin cajetín ni cotas que tapen el contorno; permitir incluir referencias mínimas de identificación y orientación.
+- Calcular el encaje con el área imprimible configurada, no asumir que la impresora puede imprimir hasta el borde.
+- En el diálogo de impresión, fijar tamaño de papel A4, escala 100 % / tamaño real y desactivar opciones del controlador como «ajustar a página» o «encoger páginas grandes».
+- Mostrar una previsualización con dimensiones físicas y aviso explícito si el controlador o el visor puede reescalar.
+- Incluir una línea/regla de comprobación (por ejemplo, 100 mm) para verificar la escala con una regla después de imprimir.
+- Si la pieza no cabe a 1:1, no reducirla silenciosamente: informar de las dimensiones que exceden el área imprimible y ofrecer el plano técnico a escala reducida o una futura impresión mosaico en varias hojas.
+- La escala 1:2 u otras escalas reducidas pueden ofrecerse como planos de referencia, pero nunca etiquetarse como plantilla 1:1.
+- La impresión 1:1 solo se considerará válida después de comprobar el PDF generado y la escala real de impresión; la configuración de software por sí sola no garantiza el comportamiento del controlador o impresora.
 
 ## Exportación
 PDF para documentación; DXF/SVG para geometría 2D; STEP para intercambio 3D. DWG depende de librerías y licencias compatibles. Los formatos de máquina requieren postprocesadores específicos.
