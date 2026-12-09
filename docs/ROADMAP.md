@@ -4,7 +4,7 @@
 - [x] Repositorio y definición del producto.
 - [x] Identidad visual clara azul/blanco.
 - [x] Base React + TypeScript + Vite.
-- [ ] Primer prototipo interactivo de dibujo.
+- [x] Primer prototipo interactivo de dibujo (alcance limitado; no CAD industrial).
 
 ## Etapa 1 — Editor 2D e importación esencial
 - [x] Herramientas iniciales de línea, rectángulo y círculo.
@@ -17,7 +17,8 @@
 - [ ] Selección múltiple.
 - [x] Edición numérica de coordenadas internas X1/Y1/X2/Y2 (unidades de lienzo).
 - [ ] Sistema de unidades físicas, escala calibrada y edición de dimensiones reales.
-- Importar SVG y DXF; inspección previa y conversión a modelo interno editable.
+- [x] Importación inicial parcial SVG básico y DXF ASCII con previsualización.
+- [ ] Completar importación SVG/DXF, curvas, bloques, transformaciones, unidades y preservación de capas originales.
 - Importar PDF vectorial como geometría cuando sea posible; PDF escaneado e imágenes como fondo calibrable.
 - Informe de importación, detección de unidades/escala y avisos de elementos no compatibles.
 - Gestos táctiles: pan con dos dedos, zoom, selección y dibujo con uno.
