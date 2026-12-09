@@ -193,9 +193,21 @@ function App() {
   const pointerLabel = useMemo(() => 'Entrada activa: ratón · dedo · lápiz digital', []);
 
   function pointFromEvent(e: React.PointerEvent<SVGSVGElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const screenX = ((e.clientX - rect.left) / rect.width) * 800;
-    const screenY = ((e.clientY - rect.top) / rect.height) * 500;
+    const svg = e.currentTarget;
+    const rect = svg.getBoundingClientRect();
+    const matrix = svg.getScreenCTM();
+    let screenX: number, screenY: number;
+    if (matrix) {
+      const point = svg.createSVGPoint();
+      point.x = e.clientX;
+      point.y = e.clientY;
+      const local = point.matrixTransform(matrix.inverse());
+      screenX = local.x;
+      screenY = local.y;
+    } else {
+      screenX = ((e.clientX - rect.left) / rect.width) * 800;
+      screenY = ((e.clientY - rect.top) / rect.height) * 500;
+    }
     return {
       x: (screenX - 400 * (1 - zoom)) / zoom,
       y: (screenY - 250 * (1 - zoom)) / zoom,
