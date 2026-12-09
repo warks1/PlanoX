@@ -45,4 +45,9 @@ describe('validación del archivo PlanoX', () => {
     const invalid = { ...validProject, layers: [{ ...validProject.layers[0], color: 'url(javascript:alert(1))' }] };
     expect(isPlanoXProject(invalid)).toBe(false);
   });
+
+  it('rechaza identificadores de capa no válidos', () => {
+    const invalid = { ...validProject, layers: [{ ...validProject.layers[0], id: 'bad id' }], activeLayerId: 'bad id', shapes: [{ ...validProject.shapes[0], layerId: 'bad id' }] };
+    expect(isPlanoXProject(invalid)).toBe(false);
+  });
 });
