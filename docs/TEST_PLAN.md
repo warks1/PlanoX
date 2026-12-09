@@ -13,7 +13,8 @@ Este documento separa las pruebas de compilación de la validación funcional en
 - [x] Esquema PlanoX v2 con pruebas de migración v1 sin asignar unidades implícitas y validación de documentos físicos.
 - [x] Planificador de mosaico A4 1:1: orientación, márgenes, solape, cobertura geométrica y bloqueo de documentos no calibrados.
 - [x] Calibración DXF mediante dos puntos originales y distancia conocida, con exportación de proyecto v2 en mm desde el diálogo de importación.
-- [ ] Selección gráfica de puntos de calibración y edición directa de proyectos v2 en el editor.
+- [ ] Selección gráfica de puntos de calibración en la previsualización DXF.
+- [ ] Pruebas automáticas de integración de eventos del editor físico v2 y recuperación local.
 - [ ] Generación de PDF con páginas mosaico, marcas de unión y regla de comprobación.
 - [ ] Pruebas de regresión de importación/exportación.
 
@@ -47,6 +48,19 @@ Este documento separa las pruebas de compilación de la validación funcional en
 - [ ] Exportar SVG y comprobar grupos, colores y visibilidad de capas.
 - [ ] Abrir el SVG exportado en otro visor y comprobar que XML/geometría son válidos.
 
+## Pruebas manuales del editor físico v2 (pendientes)
+
+- [ ] Abrir un proyecto v2 calibrado en mm desde el diálogo de importación.
+- [ ] Dibujar línea, rectángulo y círculo; verificar coordenadas y radio en mm.
+- [ ] Mover entidades con ratón, dedo y stylus y comprobar que el modelo conserva las medidas.
+- [ ] Cambiar el zoom durante la edición y verificar que no cambia ninguna dimensión física.
+- [ ] Editar X1/Y1/X2/Y2, centro y radio; comprobar medidas derivadas.
+- [ ] Deshacer/rehacer dibujo, movimiento, edición numérica y borrado.
+- [ ] Cancelar un gesto de arrastre y verificar que la geometría vuelve al estado anterior.
+- [ ] Guardar en almacenamiento local, recargar la aplicación y comprobar que se recupera el proyecto v2.
+- [ ] Exportar el archivo .planox, volver a importarlo y comparar coordenadas y radios con el original.
+- [ ] Verificar que un proyecto legacy no se interpreta ni se etiqueta automáticamente como mm.
+
 ## Criterios de aceptación y seguridad
 
 - La compilación correcta no demuestra por sí sola precisión geométrica ni compatibilidad de fabricación.
@@ -57,4 +71,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores están pendientes de ejecución. GitHub Actions (ejecución 48257067868, commit 6a41688) ha superado auditoría de dependencias, 71 pruebas unitarias y type-check/build. Las pruebas incluyen ocho casos del planificador A4 1:1 y cinco casos de calibración DXF, incluido el guardado y lectura de vuelta de un proyecto físico v2. Las pruebas manuales y la validación física de impresoras siguen pendientes.
+Las pruebas manuales anteriores, incluidas las del editor físico v2, están pendientes de ejecución. La CI de la integración del editor debe finalizar antes de declarar esta entrega validada. Las pruebas unitarias previas cubrían el modelo físico, la calibración DXF, el esquema v2 y el planificador A4; no sustituyen las pruebas de interacción del nuevo editor. La validación física de impresoras sigue pendiente.
