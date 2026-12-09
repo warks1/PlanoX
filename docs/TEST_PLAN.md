@@ -57,4 +57,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores están pendientes de ejecución. GitHub Actions (ejecución 48256808256) ha superado auditoría de dependencias, 70 pruebas unitarias y type-check/build. Las pruebas incluyen ocho casos del planificador A4 1:1 y cuatro casos de calibración DXF. Las pruebas manuales y la validación física de impresoras siguen pendientes.
+Las pruebas manuales anteriores están pendientes de ejecución. GitHub Actions (ejecución 48257067868, commit 6a41688) ha superado auditoría de dependencias, 71 pruebas unitarias y type-check/build. Las pruebas incluyen ocho casos del planificador A4 1:1 y cinco casos de calibración DXF, incluido el guardado y lectura de vuelta de un proyecto físico v2. Las pruebas manuales y la validación física de impresoras siguen pendientes.
