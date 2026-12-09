@@ -248,10 +248,10 @@ function App() {
         <nav className="main-nav">
           <button className="nav-item active"><Grid2X2 size={16}/> Inicio</button>
           <button className="nav-item" onClick={() => {setImportOpen(true);setImportPreview(false);setImportMessage('');setPendingImportShapes([]);}}><FolderOpen size={16}/> Importar plano</button>
-          <button className="nav-item"><Layers size={16}/> Biblioteca</button>
-          <button className="nav-item"><Settings2 size={16}/> Ajustes</button>
+          <button className="nav-item" disabled title="Función pendiente"><Layers size={16}/> Biblioteca</button>
+          <button className="nav-item" disabled title="Función pendiente"><Settings2 size={16}/> Ajustes</button>
         </nav>
-        <div className="top-actions"><span className="sync"><Cloud size={17}/> {saved ? 'Guardado local' : 'Cambios sin guardar'}</span><button className="icon-btn"><Activity size={18}/></button><div className="avatar">PX</div></div>
+        <div className="top-actions"><span className="sync"><Cloud size={17}/> {saved ? 'Guardado local' : 'Cambios sin guardar'}</span><button className="icon-btn" disabled title="Notificaciones pendientes"><Activity size={18}/></button><div className="avatar">PX</div></div>
       </header>
 
       <main className="workspace">
@@ -261,20 +261,20 @@ function App() {
           <button className={tool === 'line' ? 'rail-action selected' : 'rail-action'} onClick={() => setTool('line')}><Pencil size={18}/> Línea</button>
           <button className={tool === 'rect' ? 'rail-action selected' : 'rail-action'} onClick={() => setTool('rect')}><Square size={18}/> Rectángulo</button>
           <button className={tool === 'circle' ? 'rail-action selected' : 'rail-action'} onClick={() => setTool('circle')}><Circle size={18}/> Círculo</button>
-          <button className="rail-action"><Ruler size={18}/> Acotar</button>
-          <button className="rail-action"><Move size={18}/> Desplazar</button>
+          <button className="rail-action" disabled title="Acotación asociativa pendiente"><Ruler size={18}/> Acotar</button>
+          <button className="rail-action" disabled title="Herramienta pendiente"><Move size={18}/> Desplazar</button>
           <div className="rail-divider"/>
           <div className="rail-heading">FABRICACIÓN</div>
           <button className={mode === 'bend' ? 'rail-action selected' : 'rail-action'} onClick={() => setMode('bend')}><Workflow size={18}/> Plegadora</button>
           <button className={mode === 'laser' ? 'rail-action selected' : 'rail-action'} onClick={() => setMode('laser')}><Activity size={18}/> Corte láser</button>
-          <button className="rail-action"><Box size={18}/> Vista 3D</button>
-          <div className="rail-bottom"><div className="help-card"><WandSparkles size={18}/><b>Consejo rápido</b><span>Introduce medidas exactas para dibujar con precisión.</span></div></div>
+          <button className="rail-action" onClick={() => setShow3d(true)}><Box size={18}/> Vista 3D</button>
+          <div className="rail-bottom"><div className="help-card"><WandSparkles size={18}/><b>Consejo rápido</b><span>Dibuja y ajusta coordenadas del lienzo desde el panel de propiedades.</span></div></div>
         </aside>
 
         <section className="center-column">
           <div className="project-bar">
             <div><div className="eyebrow">PROYECTOS / SOPORTE METÁLICO</div><h1>Soporte metálico <span className="draft-tag">Borrador</span></h1></div>
-            <div className="project-actions"><button className="soft-btn" onClick={undo} title="Deshacer"><Undo2 size={17}/></button><button className="soft-btn" onClick={redo} title="Rehacer"><Redo2 size={17}/></button><button className="soft-btn" onClick={saveProject}><Save size={16}/> {saved ? 'Guardado' : 'Guardar proyecto'}</button><button className="primary-btn"><Share2 size={16}/> Compartir</button></div>
+            <div className="project-actions"><button className="soft-btn" onClick={undo} title="Deshacer"><Undo2 size={17}/></button><button className="soft-btn" onClick={redo} title="Rehacer"><Redo2 size={17}/></button><button className="soft-btn" onClick={saveProject}><Save size={16}/> {saved ? 'Guardado' : 'Guardar proyecto'}</button><button className="primary-btn" disabled title="Compartir estará disponible más adelante"><Share2 size={16}/> Compartir</button></div>
           </div>
 
           <div className="mode-tabs">
@@ -288,11 +288,11 @@ function App() {
               <button className={tool === 'line' ? 'tool-btn chosen' : 'tool-btn'} onClick={() => setTool('line')} title="Línea"><Pencil size={17}/></button>
               <button className={tool === 'rect' ? 'tool-btn chosen' : 'tool-btn'} onClick={() => setTool('rect')} title="Rectángulo"><Square size={17}/></button>
               <button className={tool === 'circle' ? 'tool-btn chosen' : 'tool-btn'} onClick={() => setTool('circle')} title="Círculo"><Circle size={17}/></button>
-              <button className="tool-btn" title="Acotar"><Ruler size={17}/></button>
+              <button className="tool-btn" title="Acotación asociativa pendiente" disabled><Ruler size={17}/></button>
             </div>
             <div className="toolbar-separator"/>
             <div className="toolbar-spacer"/>
-            <button className="tool-btn" onClick={undo} title="Deshacer"><Undo2 size={17}/></button><button className="tool-btn" onClick={redo} title="Rehacer"><Redo2 size={17}/></button><button className="tool-btn"><Maximize2 size={17}/></button>
+            <button className="tool-btn" onClick={undo} title="Deshacer"><Undo2 size={17}/></button><button className="tool-btn" onClick={redo} title="Rehacer"><Redo2 size={17}/></button><button className="tool-btn" disabled title="Ajustar vista pendiente"><Maximize2 size={17}/></button>
           </div>
 
           <div className="canvas-card">
@@ -304,7 +304,7 @@ function App() {
                 <g>{shapes.filter(s => layers.find(layer => layer.id === s.layerId)?.visible !== false).map(s => renderShape(s))}{draft && renderShape(draft, true)}</g>
                 <g className="origin"><path d="M35 455 H82 M35 455 V410" stroke="#1473e6" strokeWidth="2"/><path d="M82 455 l-7 -4 v8 z M35 410 l-4 7 h8 z" fill="#1473e6"/><text x="88" y="460">X</text><text x="29" y="402">Y</text></g>
               </svg>
-              <div className="canvas-floating"><button><Minus size={15}/></button><span>100%</span><button><Plus size={15}/></button></div>
+              <div className="canvas-floating"><button disabled><Minus size={15}/></button><span>100%</span><button disabled><Plus size={15}/></button></div>
               <div className="canvas-hint"><Pencil size={14}/> {tool === 'select' ? 'Toca una entidad para seleccionarla y arrástrala para moverla' : 'Pulsa y arrastra para dibujar'} · Compatible con dedo y stylus</div>
             </div>
             <div className="canvas-footer"><span><span className="live-dot"/> Listo para diseñar</span><span>{shapes.length} elementos · Rejilla activa · Ajuste desactivado</span></div>
@@ -321,7 +321,7 @@ function App() {
           {mode === 'laser' && <div className="property-block"><label>Preparación láser</label><div className="mini-property"><span>Contorno</span><b>Exterior + interior</b></div><div className="mini-property"><span>Unidades</span><b>Milímetros</b></div></div>}
           <div className="property-block"><label>Vistas del plano</label><div className="segmented"><button className={!show3d ? 'on' : ''} onClick={() => setShow3d(false)}>2D</button><button className={show3d ? 'on' : ''} onClick={() => setShow3d(true)}>2D + 3D</button></div></div>
           <div className="property-block"><label>Acotación</label><label className="check-row"><input type="checkbox" defaultChecked/> Cotas generales</label><label className="check-row"><input type="checkbox" defaultChecked/> Cotas de fabricación</label><label className="check-row"><input type="checkbox" defaultChecked={mode === 'bend'}/> Cotas de plegado</label></div>
-          <div className="panel-bottom"><button className="export-btn" onClick={exportSvg}><Download size={17}/> Exportar SVG</button><button className="print-btn"><Printer size={16}/> Preparar impresión</button></div>
+          <div className="panel-bottom"><button className="export-btn" onClick={exportSvg}><Download size={17}/> Exportar SVG</button><button className="print-btn" disabled title="Preparación de impresión pendiente"><Printer size={16}/> Preparar impresión</button></div>
         </aside>
       </main>
 
