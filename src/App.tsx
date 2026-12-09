@@ -346,7 +346,7 @@ function App() {
           <div className="canvas-card">
             <div className="canvas-heading"><div><span className="live-dot"/> Plano 2D <span className="muted">· coordenadas de lienzo</span></div><div className="canvas-meta">Coordenadas internas · sin escala física calibrada</div></div>
             <div className="canvas-area">
-              <svg ref={svgRef} viewBox="0 0 800 500" className={tool === 'select' ? 'drawing-svg select-mode' : 'drawing-svg draw-mode'} onPointerDown={startDrawing} onPointerMove={moveDrawing} onPointerUp={finishDrawing} onPointerCancel={() => {setDrawing(false);setDraft(null);dragRef.current=null;}}>
+              <svg ref={svgRef} viewBox="0 0 800 500" className={tool === 'select' ? 'drawing-svg select-mode' : 'drawing-svg draw-mode'} onPointerDown={startDrawing} onPointerMove={moveDrawing} onPointerUp={finishDrawing} onWheel={e => {e.preventDefault();setZoom(value => Math.max(0.25,Math.min(4,Number((value * (e.deltaY < 0 ? 1.1 : 1/1.1)).toFixed(2)))));}} onPointerCancel={() => {setDrawing(false);setDraft(null);dragRef.current=null;}}>
                 <defs><pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8eef8" strokeWidth="1"/></pattern><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#smallGrid)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#d7e2f2" strokeWidth="1.2"/></pattern></defs>
                 <g transform={`translate(${400 * (1 - zoom)} ${250 * (1 - zoom)}) scale(${zoom})`}>
                   <rect x={-400 * (1 - zoom) / zoom} y={-250 * (1 - zoom) / zoom} width={800 / zoom} height={500 / zoom} fill="url(#grid)"/>
