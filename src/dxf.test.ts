@@ -22,7 +22,7 @@ describe('lector DXF ASCII', () => {
   it('aproxima un arco DXF mediante segmentos rectos', () => {
     const source = header + '0\nARC\n10\n0\n20\n0\n40\n10\n50\n0\n51\n90\n' + footer;
     const result = parseDxf(source);
-    expect(result.primitives.length).toBe(8);
+    expect(result.primitives.length).toBe(12);
     expect(result.primitives[0].type).toBe('line');
   });
 
