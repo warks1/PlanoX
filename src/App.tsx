@@ -8,12 +8,13 @@ import {
 } from 'lucide-react';
 
 type Tool = 'select' | 'line' | 'rect' | 'circle';
-type Shape = { id: number; type: Exclude<Tool, 'select'>; x1: number; y1: number; x2: number; y2: number };
+type Shape = { id: number; type: Exclude<Tool, 'select'>; x1: number; y1: number; x2: number; y2: number; layerId: string };
+type DrawingLayer = { id: string; name: string; visible: boolean; locked: boolean; color: string };
 
 const initialShapes: Shape[] = [
-  { id: 1, type: 'rect', x1: 230, y1: 150, x2: 530, y2: 370 },
-  { id: 2, type: 'circle', x1: 285, y1: 205, x2: 325, y2: 245 },
-  { id: 3, type: 'circle', x1: 435, y1: 285, x2: 475, y2: 325 },
+  { id: 1, type: 'rect', x1: 230, y1: 150, x2: 530, y2: 370, layerId: 'geometry' },
+  { id: 2, type: 'circle', x1: 285, y1: 205, x2: 325, y2: 245, layerId: 'geometry' },
+  { id: 3, type: 'circle', x1: 435, y1: 285, x2: 475, y2: 325, layerId: 'geometry' },
 ];
 
 function App() {
@@ -21,6 +22,8 @@ function App() {
   const [tool, setTool] = useState<Tool>('select');
   const [shapes, setShapes] = useState<Shape[]>(initialShapes);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [layers, setLayers] = useState<DrawingLayer[]>([{id:'geometry',name:'Geometría',visible:true,locked:false,color:'#1458b8'},{id:'imported',name:'Importados',visible:true,locked:false,color:'#16866a'}]);
+  const [activeLayerId, setActiveLayerId] = useState('geometry');
   const dragRef = useRef<{ id: number; startX: number; startY: number; shape: Shape } | null>(null);
   const [draft, setDraft] = useState<Shape | null>(null);
   const [drawing, setDrawing] = useState(false);
@@ -57,8 +60,8 @@ function App() {
           const tx = (x:number) => offsetX + (x-minX)*scale;
           const ty = (y:number) => offsetY + (maxY-y)*scale;
           return p.type === 'circle'
-            ? { id, type:'circle', x1:tx(p.x1), y1:ty(p.y1), x2:tx(p.x1 + Math.abs(p.x2-p.x1)), y2:ty(p.y1) }
-            : { id, type:'line', x1:tx(p.x1), y1:ty(p.y1), x2:tx(p.x2), y2:ty(p.y2) };
+            ? { id, type:'circle', x1:tx(p.x1), y1:ty(p.y1), x2:tx(p.x1 + Math.abs(p.x2-p.x1)), y2:ty(p.y1), layerId:'imported' }
+            : { id, type:'line', x1:tx(p.x1), y1:ty(p.y1), x2:tx(p.x2), y2:ty(p.y2), layerId:'imported' };
         });
         setPendingImportShapes(imported);
         const unitNames: Record<number,string> = {1:'pulgadas',2:'pies',4:'milímetros',5:'centímetros',6:'metros'};
@@ -85,7 +88,7 @@ function App() {
       const height = Number(root.getAttribute('height')) || vb[3] || 500;
       const sx = 800 / width, sy = 500 / height;
       const imported: Shape[] = [];
-      const add = (type: Shape['type'], x1:number, y1:number, x2:number, y2:number) => imported.push({id: nextId.current++,type,x1:x1*sx,y1:y1*sy,x2:x2*sx,y2:y2*sy});
+      const add = (type: Shape['type'], x1:number, y1:number, x2:number, y2:number) => imported.push({id: nextId.current++,type,x1:x1*sx,y1:y1*sy,x2:x2*sx,y2:y2*sy,layerId:'imported'});
       doc.querySelectorAll('rect').forEach(el => { const x=Number(el.getAttribute('x')||0),y=Number(el.getAttribute('y')||0); add('rect',x,y,x+Number(el.getAttribute('width')||0),y+Number(el.getAttribute('height')||0)); });
       doc.querySelectorAll('line').forEach(el => add('line',Number(el.getAttribute('x1')||0),Number(el.getAttribute('y1')||0),Number(el.getAttribute('x2')||0),Number(el.getAttribute('y2')||0)));
       doc.querySelectorAll('circle').forEach(el => { const x=Number(el.getAttribute('cx')||0),y=Number(el.getAttribute('cy')||0),radius=Number(el.getAttribute('r')||0); add('circle',x,y,x+radius,y); });
@@ -117,6 +120,7 @@ function App() {
       setSelectedId(id);
       if (id !== null) {
         const shape = shapes.find(item => item.id === id);
+        if (shape && layers.find(layer => layer.id === shape.layerId)?.locked) return;
         if (shape) {
           const point = pointFromEvent(e);
           dragRef.current = { id, startX: point.x, startY: point.y, shape };
@@ -125,11 +129,12 @@ function App() {
       }
       return;
     }
+    if (layers.find(layer => layer.id === activeLayerId)?.locked) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = pointFromEvent(e);
     setDrawing(true);
-    setDraft({ id: nextId.current, type: tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y });
+    setDraft({ id: nextId.current, type: tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y, layerId: activeLayerId });
   }
 
   function moveDrawing(e: React.PointerEvent<SVGSVGElement>) {
@@ -162,7 +167,7 @@ function App() {
   }
 
   function renderShape(s: Shape, preview = false) {
-    const common = { stroke: preview ? '#1d70ed' : selectedId === s.id ? '#e28a19' : '#1458b8', strokeWidth: selectedId === s.id ? 3.5 : 2.4, fill: 'none', vectorEffect: 'non-scaling-stroke' as const, 'data-shape-id': s.id, style: { cursor: tool === 'select' ? 'move' : 'inherit' } };
+    const common = { stroke: preview ? '#1d70ed' : selectedId === s.id ? '#e28a19' : (layers.find(layer => layer.id === s.layerId)?.color || '#1458b8'), strokeWidth: selectedId === s.id ? 3.5 : 2.4, fill: 'none', vectorEffect: 'non-scaling-stroke' as const, 'data-shape-id': s.id, style: { cursor: tool === 'select' ? 'move' : 'inherit' } };
     if (s.type === 'line') return <line key={s.id} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} {...common} />;
     if (s.type === 'rect') return <rect key={s.id} x={Math.min(s.x1,s.x2)} y={Math.min(s.y1,s.y2)} width={Math.abs(s.x2-s.x1)} height={Math.abs(s.y2-s.y1)} rx="2" {...common} />;
     const r = Math.hypot(s.x2-s.x1, s.y2-s.y1);
@@ -231,7 +236,7 @@ function App() {
               <svg ref={svgRef} viewBox="0 0 800 500" className={tool === 'select' ? 'drawing-svg select-mode' : 'drawing-svg draw-mode'} onPointerDown={startDrawing} onPointerMove={moveDrawing} onPointerUp={finishDrawing} onPointerCancel={() => {setDrawing(false);setDraft(null);dragRef.current=null;}}>
                 <defs><pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8eef8" strokeWidth="1"/></pattern><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#smallGrid)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#d7e2f2" strokeWidth="1.2"/></pattern></defs>
                 <rect width="800" height="500" fill="url(#grid)"/>
-                <g>{shapes.map(s => renderShape(s))}{draft && renderShape(draft, true)}</g>
+                <g>{shapes.filter(s => layers.find(layer => layer.id === s.layerId)?.visible !== false).map(s => renderShape(s))}{draft && renderShape(draft, true)}</g>
                 <g className="dimension-lines"><path d="M230 125 V145 M530 125 V145 M230 132 H530 M220 150 H205 M220 370 H205 M212 150 V370" /><path d="M230 388 V405 M530 388 V405 M230 397 H530"/><text x="380" y="119" textAnchor="middle">120.00</text><text x="198" y="260" transform="rotate(-90 198 260)" textAnchor="middle">80.00</text><text x="380" y="390" textAnchor="middle">100.00</text></g>
                 <g className="origin"><path d="M35 455 H82 M35 455 V410" stroke="#1473e6" strokeWidth="2"/><path d="M82 455 l-7 -4 v8 z M35 410 l-4 7 h8 z" fill="#1473e6"/><text x="88" y="460">X</text><text x="29" y="402">Y</text></g>
               </svg>
@@ -245,7 +250,7 @@ function App() {
 
         <aside className="right-panel">
           <div className="panel-title">Propiedades <ChevronDown size={16}/></div>
-          <div className="property-block"><label>Entidad seleccionada</label>{selectedId === null ? <div className="mini-property"><span>Ninguna</span><b>Selecciona en el plano</b></div> : <><div className="mini-property"><span>ID / tipo</span><b>#{selectedId} · {shapes.find(s => s.id === selectedId)?.type}</b></div><button className="print-btn" onClick={() => {setShapes(items => items.filter(s => s.id !== selectedId));setSelectedId(null);}}>Eliminar entidad</button></>}</div><div className="property-block"><label>Proceso</label><div className="process-chip">{mode === 'bend' ? <Workflow size={17}/> : <Activity size={17}/>} {mode === 'bend' ? 'Plegadora' : 'Corte láser'}</div></div>
+          <div className="property-block"><label>Entidad seleccionada</label>{selectedId === null ? <div className="mini-property"><span>Ninguna</span><b>Selecciona en el plano</b></div> : <><div className="mini-property"><span>ID / tipo</span><b>#{selectedId} · {shapes.find(s => s.id === selectedId)?.type}</b></div><button className="print-btn" onClick={() => {setShapes(items => items.filter(s => s.id !== selectedId));setSelectedId(null);}}>Eliminar entidad</button></>}</div><div className="property-block"><label>Capas</label><div className="layer-list">{layers.map(layer => <div className="layer-row" key={layer.id}><button className={activeLayerId === layer.id ? 'layer-name active' : 'layer-name'} onClick={() => setActiveLayerId(layer.id)}><span style={{background:layer.color}}/>{layer.name}</button><button title={layer.visible ? 'Ocultar capa' : 'Mostrar capa'} onClick={() => setLayers(items => items.map(item => item.id === layer.id ? {...item,visible:!item.visible} : item))}>{layer.visible ? '◉' : '○'}</button><button title={layer.locked ? 'Desbloquear capa' : 'Bloquear capa'} onClick={() => setLayers(items => items.map(item => item.id === layer.id ? {...item,locked:!item.locked} : item))}>{layer.locked ? '🔒' : '🔓'}</button></div>)}</div><button className="print-btn" onClick={() => {const id='layer-'+Date.now();setLayers(items => [...items,{id,name:'Nueva capa '+(items.length+1),visible:true,locked:false,color:'#8057c7'}]);setActiveLayerId(id);}}>+ Nueva capa</button></div><div className="property-block"><label>Proceso</label><div className="process-chip">{mode === 'bend' ? <Workflow size={17}/> : <Activity size={17}/>} {mode === 'bend' ? 'Plegadora' : 'Corte láser'}</div></div>
           <div className="property-block"><label>Material</label><select value={material} onChange={e => setMaterial(e.target.value)}><option>Acero S235</option><option>Acero inoxidable 304</option><option>Aluminio 5754</option><option>Galvanizado DX51</option></select></div>
           <div className="property-block"><label>Espesor de chapa</label><div className="stepper"><button onClick={() => setThickness(v => String(Math.max(.5, Number(v)-.5).toFixed(2)))}><Minus size={14}/></button><b>{thickness} mm</b><button onClick={() => setThickness(v => String((Number(v)+.5).toFixed(2)))}><Plus size={14}/></button></div></div>
           {mode === 'bend' && <div className="property-block"><label>Parámetros de plegado</label><div className="mini-property"><span>Radio interior</span><b>2.00 mm</b></div><div className="mini-property"><span>Ángulo</span><b>90°</b></div><div className="mini-property"><span>Factor K</span><b>0.42</b></div></div>}
@@ -256,7 +261,7 @@ function App() {
         </aside>
       </main>
 
-      {importOpen && <div className="import-backdrop" onClick={() => setImportOpen(false)}><section className="import-dialog" onClick={e => e.stopPropagation()}><div className="import-dialog-head"><div><b>Importar plano</b><span>Previsualiza el archivo y decide cuándo incorporarlo.</span></div><button onClick={() => setImportOpen(false)}>×</button></div><div className="import-drop" onClick={() => fileInputRef.current?.click()}><FilePlus2 size={28}/><b>Seleccionar archivo</b><span>SVG, DXF, PDF, DWG, STEP, PNG o JPEG</span><small>{importName || 'El archivo original no se modifica'}</small><input ref={fileInputRef} type="file" accept=".svg,.dxf,.pdf,.dwg,.step,.stp,.png,.jpg,.jpeg" hidden onChange={e => handleImportFile(e.target.files?.[0])}/></div>{importPreview && <div className="import-result"><b>Resultado de la lectura</b><p>{importMessage}</p>{pendingImportShapes.length > 0 && <div className="import-preview-count">{pendingImportShapes.length} entidades listas para incorporar</div>}</div>}<div className="import-notice">Importación inicial: SVG básico y DXF ASCII (LINE, CIRCLE, ARC y LWPOLYLINE). DXF binario y entidades avanzadas, DWG, PDF y STEP siguen pendientes. La escala ajustada al lienzo es visual: verifica unidades y cotas antes de fabricar.</div><div className="import-dialog-actions"><button className="print-btn" onClick={() => {setImportOpen(false);setImportName('');}}>Cerrar</button>{pendingImportShapes.length > 0 ? <button className="export-btn" onClick={() => {setShapes(current => [...current,...pendingImportShapes]);setPendingImportShapes([]);setImportMessage('Geometría incorporada al plano. Revisa las dimensiones antes de fabricar.');}}>Añadir al plano</button> : <button className="export-btn" onClick={() => fileInputRef.current?.click()}>Elegir archivo</button>}</div></section></div>}
+      {importOpen && <div className="import-backdrop" onClick={() => setImportOpen(false)}><section className="import-dialog" onClick={e => e.stopPropagation()}><div className="import-dialog-head"><div><b>Importar plano</b><span>Previsualiza el archivo y decide cuándo incorporarlo.</span></div><button onClick={() => setImportOpen(false)}>×</button></div><div className="import-drop" onClick={() => fileInputRef.current?.click()}><FilePlus2 size={28}/><b>Seleccionar archivo</b><span>SVG, DXF, PDF, DWG, STEP, PNG o JPEG</span><small>{importName || 'El archivo original no se modifica'}</small><input ref={fileInputRef} type="file" accept=".svg,.dxf,.pdf,.dwg,.step,.stp,.png,.jpg,.jpeg" hidden onChange={e => handleImportFile(e.target.files?.[0])}/></div>{importPreview && <div className="import-result"><b>Resultado de la lectura</b><p>{importMessage}</p>{pendingImportShapes.length > 0 && <div className="import-preview-count">{pendingImportShapes.length} entidades listas para incorporar</div>}</div>}<div className="import-notice">Importación inicial: SVG básico y DXF ASCII (LINE, CIRCLE, ARC y LWPOLYLINE). DXF binario y entidades avanzadas, DWG, PDF y STEP siguen pendientes. La escala ajustada al lienzo es visual: verifica unidades y cotas antes de fabricar.</div><div className="import-dialog-actions"><button className="print-btn" onClick={() => {setImportOpen(false);setImportName('');}}>Cerrar</button>{pendingImportShapes.length > 0 ? <button className="export-btn" onClick={() => {setShapes(current => [...current,...pendingImportShapes]);setLayers(items => items.some(layer => layer.id === 'imported') ? items : [...items,{id:'imported',name:'Importados',visible:true,locked:false,color:'#16866a'}]);setPendingImportShapes([]);setImportMessage('Geometría incorporada al plano. Revisa las dimensiones antes de fabricar.');}}>Añadir al plano</button> : <button className="export-btn" onClick={() => fileInputRef.current?.click()}>Elegir archivo</button>}</div></section></div>}
       {show3d && <section className="preview-strip"><div className="preview-heading"><div><Box size={17}/> Vista previa 3D <span className="muted">· representación conceptual</span></div><button onClick={() => setShow3d(false)}>Ocultar vista</button></div><div className="preview-content"><div className="metal-part"><div className="metal-base"/><div className="metal-back"/><div className="metal-side"/></div><div className="preview-info"><b>Soporte metálico</b><span>{material} · {thickness} mm</span><span>Modelo preliminar: la geometría 3D paramétrica se incorporará en la siguiente etapa.</span></div></div></section>}
       <footer className="app-footer"><span>PlanoX © 2026</span><span>Diseña. Acota. Desarrolla. Corta. Pliega.</span><span>Ayuda y documentación</span></footer>
     </div>
