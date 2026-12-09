@@ -116,7 +116,7 @@ export function parseDxf(source: string): DxfParseResult {
           const nextYIndex = data.findIndex((item, index) => index > j && item.code === 20 && (nextXIndex === -1 || index < nextXIndex));
           const vx = Number(data[j].value);
           const vy = nextYIndex === -1 ? Number.NaN : Number(data[nextYIndex].value);
-          if (Number.isFinite(vx) && Number.isFinite(vy)) vertices.push({ x: vx, y: vy });
+          if (data[j].value.trim() !== '' && nextYIndex !== -1 && data[nextYIndex].value.trim() !== '' && Number.isFinite(vx) && Number.isFinite(vy)) vertices.push({ x: vx, y: vy });
         }
       }
       const sourceVertexCount = data.filter(item => item.code === 10).length;
