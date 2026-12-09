@@ -8,7 +8,7 @@ import { addCadShape, deleteCadShape, moveCadShape, setCadCoordinate, type CadCo
 import { createPhysicalPlanoXProject, serializePlanoXProject } from './project-v2';
 import { snapWorldPoint } from './snap';
 import { constrainDrawingEnd } from './drawing-constraints';
-import { addCadDimension, cadDimensionLabel, getCadDimensionValue, setCadDimensionValue } from './dimensions';
+import { addCadDimension, cadDimensionLabel, deleteCadDimension, getCadDimensionValue, setCadDimensionValue } from './dimensions';
 import type { CadDimensionKind } from './model';
 
 type Tool = 'select' | 'line' | 'rect' | 'circle';
@@ -288,7 +288,7 @@ export default function PhysicalCadEditor(props: Props) {
             <b style={{fontSize:13}}>Cotas asociativas</b>
             <div style={{display:'grid',gap:8,marginTop:8}}>
               {(document.dimensions ?? []).filter(dimension => dimension.shapeId === selected.id).map(dimension => <label key={dimension.id} style={{fontSize:12}}>{({ 'line-length':'Longitud', 'rect-width':'Ancho', 'rect-height':'Alto', 'circle-diameter':'Diámetro' } as Record<CadDimensionKind,string>)[dimension.kind]} (mm)
-                <input type="number" min="0.001" step="any" defaultValue={getCadDimensionValue(document,dimension)} key={dimension.id+'-'+cadDimensionLabel(document,dimension)} onBlur={event => editDimension(dimension.id,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/>
+                <input type="number" min="0.001" step="any" defaultValue={getCadDimensionValue(document,dimension)} key={dimension.id+'-'+cadDimensionLabel(document,dimension)} onBlur={event => editDimension(dimension.id,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/><button type="button" onClick={() => { try { commit(deleteCadDimension(document,dimension.id)); } catch { /* Validación defensiva */ } }} style={{marginTop:4}}>Eliminar cota</button>
               </label>)}
               {selected.type === 'line' && !(document.dimensions ?? []).some(d => d.shapeId === selected.id && d.kind === 'line-length') && <button onClick={() => addDimension('line-length')}>Añadir cota de longitud</button>}
               {selected.type === 'rect' && <>
