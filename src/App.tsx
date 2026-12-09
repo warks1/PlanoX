@@ -346,7 +346,7 @@ function App() {
             </div>
             <div className="toolbar-separator"/>
             <div className="toolbar-spacer"/>
-            <button className="tool-btn" onClick={undo} title="Deshacer"><Undo2 size={17}/></button><button className="tool-btn" onClick={redo} title="Rehacer"><Redo2 size={17}/></button><button className={snapToGrid ? "tool-btn chosen" : "tool-btn"} onClick={() => setSnapToGrid(value => !value)} title="Ajustar a rejilla (20 unidades)"><Grid2X2 size={17}/></button><button className="tool-btn" disabled title="Ajustar vista pendiente"><Maximize2 size={17}/></button>
+            <button className="tool-btn" onClick={undo} title="Deshacer"><Undo2 size={17}/></button><button className="tool-btn" onClick={redo} title="Rehacer"><Redo2 size={17}/></button><button className={snapToGrid ? "tool-btn chosen" : "tool-btn"} onClick={() => setSnapToGrid(value => !value)} title="Ajustar a rejilla (20 unidades)"><Grid2X2 size={17}/></button><button className="tool-btn" onClick={() => setZoom(1)} title="Restablecer zoom al 100%"><Maximize2 size={17}/></button>
           </div>
 
           <div className="canvas-card">
