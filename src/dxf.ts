@@ -27,6 +27,18 @@ function numberAt(pairs: Pair[], code: number, fallback = 0): number {
   return Number.isFinite(value) ? value : fallback;
 }
 
+function requiredNumbers(pairs: Pair[], codes: number[]): number[] | null {
+  const values: number[] = [];
+  for (const code of codes) {
+    const pair = pairs.find(item => item.code === code);
+    if (!pair) return null;
+    const value = Number(pair.value);
+    if (!Number.isFinite(value)) return null;
+    values.push(value);
+  }
+  return values;
+}
+
 export function parseDxf(source: string): DxfParseResult {
   const pairs = pairsFromText(source);
   const primitives: DxfPrimitive[] = [];
@@ -67,14 +79,26 @@ export function parseDxf(source: string): DxfParseResult {
     const y = (code: number) => numberAt(data, code);
 
     if (entityType === 'LINE') {
-      primitives.push({ type: 'line', x1: x(10), y1: y(20), x2: x(11), y2: y(21) });
+      const values = requiredNumbers(data, [10, 20, 11, 21]);
+      if (values) primitives.push({ type: 'line', x1: values[0], y1: values[1], x2: values[2], y2: values[3] });
+      else unsupported.add('LINE (datos incompletos)');
     } else if (entityType === 'CIRCLE') {
-      const cx = x(10), cy = y(20), radius = Math.abs(x(40));
-      primitives.push({ type: 'circle', x1: cx, y1: cy, x2: cx + radius, y2: cy });
+      const values = requiredNumbers(data, [10, 20, 40]);
+      if (!values || values[2] < 0) unsupported.add('CIRCLE (datos incompletos o radio inválido)');
+      else {
+        const [cx, cy, radius] = values;
+        primitives.push({ type: 'circle', x1: cx, y1: cy, x2: cx + radius, y2: cy });
+      }
     } else if (entityType === 'ARC') {
-      const cx = x(10), cy = y(20), radius = Math.abs(x(40));
-      const start = x(50) * Math.PI / 180;
-      let sweep = (x(51) - x(50)) * Math.PI / 180;
+      const values = requiredNumbers(data, [10, 20, 40, 50, 51]);
+      if (!values || values[2] < 0) {
+        unsupported.add('ARC (datos incompletos o radio inválido)');
+        i = end;
+        continue;
+      }
+      const [cx, cy, radius, startDegrees, endDegrees] = values;
+      const start = startDegrees * Math.PI / 180;
+      let sweep = (endDegrees - startDegrees) * Math.PI / 180;
       if (sweep <= 0) sweep += Math.PI * 2;
       const segments = Math.max(8, Math.ceil(sweep / (Math.PI / 24)));
       for (let n = 0; n < segments; n++) {
@@ -91,7 +115,11 @@ export function parseDxf(source: string): DxfParseResult {
       for (let j = 0; j < data.length; j++) {
         if (data[j].code === 10) {
           const nextY = data.slice(j + 1).find(item => item.code === 20);
-          if (nextY) vertices.push({ x: Number(data[j].value), y: Number(nextY.value) });
+          const nextXIndex = data.findIndex((item, index) => index > j && item.code === 10);
+          const nextYIndex = data.findIndex((item, index) => index > j && item.code === 20 && (nextXIndex === -1 || index < nextXIndex));
+          const vx = Number(data[j].value);
+          const vy = nextYIndex === -1 ? Number.NaN : Number(data[nextYIndex].value);
+          if (Number.isFinite(vx) && Number.isFinite(vy)) vertices.push({ x: vx, y: vy });
         }
       }
       const closed = (numberAt(data, 70) & 1) === 1;
