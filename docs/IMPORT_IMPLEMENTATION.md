@@ -116,7 +116,7 @@ Los atajos se ignoran cuando el foco está en un campo de texto, para no interfe
 
 ## Zoom del lienzo
 
-Los controles +/− modifican el zoom visual alrededor del centro del área de dibujo, sin reescribir las coordenadas de las entidades. La conversión de puntero compensa el zoom para que dibujar, seleccionar y arrastrar sigan operando sobre las coordenadas originales del lienzo. El zoom también se puede cambiar con la rueda del ratón. Todavía no hay desplazamiento panorámico (pan), zoom centrado en el cursor ni gesto pinch táctil.
+Los controles +/− modifican el zoom visual alrededor del centro del área de dibujo, sin reescribir las coordenadas de las entidades. La conversión de puntero compensa el zoom para que dibujar, seleccionar y arrastrar sigan operando sobre las coordenadas originales del lienzo. El zoom también se puede cambiar con la rueda del ratón y restablecer al 100% desde la barra de herramientas. Todavía no hay desplazamiento panorámico (pan), zoom centrado en el cursor ni gesto pinch táctil.
 
 
 ## Ajuste opcional a rejilla
