@@ -41,4 +41,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores están pendientes de ejecución. La batería actual contiene 53 pruebas unitarias distribuidas entre geometría, modelo físico, conversión DXF, parser DXF, proyección del lienzo, proyectos v1/v2 y SVG. La ejecución CI #151 ha superado instalación, auditoría de seguridad, pruebas y compilación. La validación CI del ajuste posterior de tipos y las pruebas manuales siguen pendientes. Las pruebas manuales siguen pendientes.
+Las pruebas manuales anteriores están pendientes de ejecución. La batería actual contiene 55 pruebas unitarias distribuidas entre geometría, modelo físico, conversión DXF, parser DXF, proyección del lienzo, proyectos v1/v2 y SVG. La ejecución CI #157 ha superado instalación, auditoría de seguridad, pruebas y compilación, incluyendo el lector/escritor v1-v2. La validación de cambios documentales posteriores y las pruebas manuales siguen pendientes. Las pruebas manuales siguen pendientes.
