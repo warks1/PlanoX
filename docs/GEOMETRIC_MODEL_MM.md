@@ -25,9 +25,17 @@ Estas operaciones son el núcleo de edición física, no una conversión de coor
 
 ## Estado de integración con la interfaz
 
-El núcleo físico y sus operaciones están implementados y probados como módulos independientes. **Todavía no están conectados al estado React de `App.tsx`**: el lienzo actual continúa dibujando, seleccionando, moviendo y guardando entidades legacy en coordenadas internas de lienzo. Por tanto, las cotas del panel actual no deben interpretarse como medidas físicas.
+`src/PhysicalCadEditor.tsx` ya permite abrir y editar proyectos `.planox` v2 con `geometry.space = "mm"` sin convertir la geometría maestra a píxeles:
 
-Los proyectos `.planox` v2 distinguen explícitamente `geometry.space = "mm"` de `legacy-canvas`. La importación valida un proyecto físico v2, pero la interfaz aún no permite abrirlo para editarlo. La migración v1 conserva las coordenadas antiguas sin asignarles milímetros por suposición.
+- Proyección mm → SVG y transformación inversa de puntero SVG → mm; zoom solo visual.
+- Dibujo de líneas, rectángulos y círculos, selección y desplazamiento con ratón, dedo o stylus mediante Pointer Events.
+- Edición numérica de coordenadas y radio en mm, borrado y medidas derivadas (longitud, ancho/alto y diámetro).
+- Deshacer/rehacer para edición numérica, dibujo, borrado y desplazamiento.
+- Guardado local v2 y exportación `.planox`; recuperación del último proyecto físico local al iniciar.
+
+El editor legacy sigue existiendo para proyectos v1 y documentos `legacy-canvas`. Los dos espacios no se mezclan. La transformación de vista se fija a partir de la geometría inicial de la sesión para evitar que el encuadre cambie mientras se arrastra una entidad. La interfaz física inicial todavía no ofrece restricciones geométricas, cotas asociativas, snapping dimensional ni edición de capas por entidad.
+
+La integración acaba de incorporarse y requiere completar CI y pruebas manuales en navegador, tablet y dispositivos con stylus antes de considerarla validada para trabajo de taller.
 
 ## Importación y calibración
 
@@ -37,13 +45,12 @@ La importación DXF visual al lienzo legacy y la importación SVG básica no con
 
 ## Siguientes pasos obligatorios
 
-1. Conectar `CadDocument` al estado React como fuente única cuando el proyecto sea físico.
-2. Proyectar desde mm al SVG y convertir cada puntero de pantalla a mundo usando la transformación inversa.
-3. Mantener historial undo/redo sobre documentos físicos completos.
-4. Abrir/guardar proyectos v2 sin convertir mm a coordenadas legacy.
-5. Mostrar coordenadas y cotas calculadas directamente desde el modelo físico.
-6. Añadir calibración interactiva por selección de dos puntos.
-7. Validar impresión A4 1:1, DXF y geometría con archivos de referencia antes de habilitar fabricación.
+1. Añadir pruebas de integración de eventos del editor físico y persistencia local v2.
+2. Incorporar snapping con rejilla física configurable y restricciones geométricas.
+3. Añadir cotas asociativas editables y comprobaciones dimensionales.
+4. Permitir edición segura de capas y selección múltiple en documentos físicos.
+5. Añadir calibración interactiva por selección de dos puntos en la previsualización DXF.
+6. Validar impresión A4 1:1, DXF y geometría con archivos de referencia antes de habilitar fabricación.
 
 ## Seguridad de fabricación
 
