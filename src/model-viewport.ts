@@ -20,9 +20,15 @@ export function fitCadDocumentToViewport(document: CadDocument, size: ViewportSi
   const xs: number[] = [], ys: number[] = [];
   for (const shape of document.shapes) {
     if (shape.type === 'circle') {
+      if (!Number.isFinite(shape.radius) || shape.radius <= 0 || !Number.isFinite(shape.cx) || !Number.isFinite(shape.cy)) {
+        throw new Error('El círculo contiene un centro o radio no válido.');
+      }
       xs.push(shape.cx - shape.radius, shape.cx + shape.radius);
       ys.push(shape.cy - shape.radius, shape.cy + shape.radius);
     } else {
+      if (![shape.x1, shape.y1, shape.x2, shape.y2].every(Number.isFinite)) {
+        throw new Error('La entidad contiene coordenadas no finitas.');
+      }
       xs.push(shape.x1, shape.x2);
       ys.push(shape.y1, shape.y2);
     }
@@ -37,6 +43,9 @@ export function fitCadDocumentToViewport(document: CadDocument, size: ViewportSi
     spanX > 0 ? availableWidth / spanX : Number.POSITIVE_INFINITY,
     spanY > 0 ? availableHeight / spanY : Number.POSITIVE_INFINITY,
   );
+  if (spanX < 0 || spanY < 0 || !Number.isFinite(spanX) || !Number.isFinite(spanY)) {
+    throw new Error('Las dimensiones físicas exceden el rango de visualización.');
+  }
   const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 1;
   const offsetX = (size.width - (minX + maxX) * safeScale) / 2;
   const offsetY = (size.height + (minY + maxY) * safeScale) / 2;
