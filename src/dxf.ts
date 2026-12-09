@@ -31,7 +31,7 @@ function requiredNumbers(pairs: Pair[], codes: number[]): number[] | null {
   const values: number[] = [];
   for (const code of codes) {
     const pair = pairs.find(item => item.code === code);
-    if (!pair) return null;
+    if (!pair || pair.value.trim() === '') return null;
     const value = Number(pair.value);
     if (!Number.isFinite(value)) return null;
     values.push(value);
@@ -82,14 +82,14 @@ export function parseDxf(source: string): DxfParseResult {
       else unsupported.add('LINE (datos incompletos)');
     } else if (entityType === 'CIRCLE') {
       const values = requiredNumbers(data, [10, 20, 40]);
-      if (!values || values[2] < 0) unsupported.add('CIRCLE (datos incompletos o radio inválido)');
+      if (!values || values[2] <= 0) unsupported.add('CIRCLE (datos incompletos o radio inválido)');
       else {
         const [cx, cy, radius] = values;
         primitives.push({ type: 'circle', x1: cx, y1: cy, x2: cx + radius, y2: cy });
       }
     } else if (entityType === 'ARC') {
       const values = requiredNumbers(data, [10, 20, 40, 50, 51]);
-      if (!values || values[2] < 0) {
+      if (!values || values[2] <= 0) {
         unsupported.add('ARC (datos incompletos o radio inválido)');
         i = end;
         continue;
