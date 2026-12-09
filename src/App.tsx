@@ -254,7 +254,10 @@ function App() {
     if (!drawing || !draft) return;
     const p = drawingPoint(e);
     const finished = { ...draft, x2: p.x, y2: p.y };
-    if (Math.hypot(finished.x2 - finished.x1, finished.y2 - finished.y1) > 4) {
+    const width = Math.abs(finished.x2 - finished.x1);
+    const height = Math.abs(finished.y2 - finished.y1);
+    const validDraft = finished.type === 'rect' ? width > 4 && height > 4 : Math.hypot(width, height) > 4;
+    if (validDraft) {
       recordHistory();
       setShapes(current => [...current, finished]);
       nextId.current += 1;
