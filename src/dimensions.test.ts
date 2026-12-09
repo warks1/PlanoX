@@ -62,4 +62,13 @@ describe('cotas asociativas en milímetros', () => {
     const deleted = deleteCadShape(doc, 1);
     expect(deleted.dimensions).toEqual([]);
   });
+
+  it('elimina una cota sin cambiar la geometría y rechaza IDs inexistentes', () => {
+    const doc = addCadDimension(base, 1, 'line-length');
+    const deleted = deleteCadDimension(doc, 1);
+    expect(deleted.dimensions).toEqual([]);
+    expect(deleted.shapes).toEqual(doc.shapes);
+    expect(() => deleteCadDimension(doc, 99)).toThrow();
+  });
+
 });
