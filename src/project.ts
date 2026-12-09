@@ -35,7 +35,7 @@ export function isPlanoXProject(value: unknown): value is PlanoXProject {
 
   const layerIds = new Set<string>();
   for (const layer of project.layers) {
-    if (!layer || typeof layer.id !== 'string' || !layer.id || layerIds.has(layer.id) ||
+    if (!layer || typeof layer.id !== 'string' || !/^[A-Za-z_][A-Za-z0-9_.:-]*$/.test(layer.id) || layerIds.has(layer.id) ||
         typeof layer.name !== 'string' || typeof layer.visible !== 'boolean' ||
         typeof layer.locked !== 'boolean' || typeof layer.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(layer.color)) return false;
     layerIds.add(layer.id);
