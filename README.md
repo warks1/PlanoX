@@ -16,16 +16,24 @@ PlanoX reúne en una interfaz moderna y clara las herramientas para dibujar piez
 - **Unidades iniciales:** milímetros.
 - **Salidas previstas:** PDF, DXF, SVG, STEP y, según compatibilidad/licencias, DWG.
 
-## MVP
-1. Espacio de trabajo responsive.
-2. Dibujo 2D con líneas, rectángulos y círculos.
-3. Entrada de geometría con puntero unificado (ratón, touch y pen).
-4. Medidas numéricas y cotas básicas.
-5. Selector de flujo: corte láser / plegadora.
-6. Panel de material y espesor.
-7. Importación inicial de SVG/DXF y conversión a geometría editable.
-8. Vista previa de pieza y composición de plano.
-9. Base para impresión y exportación.
+## MVP — estado del prototipo
+Implementado inicialmente:
+- Espacio de trabajo responsive.
+- Dibujo 2D de líneas, rectángulos y círculos con ratón, touch y pen.
+- Selección, movimiento y borrado de entidades.
+- Capas básicas con crear, activar, ocultar y bloquear.
+- Edición de coordenadas internas del lienzo.
+- Deshacer/rehacer básico para cambios geométricos.
+- Importación parcial de SVG básico y DXF ASCII.
+- Exportación SVG vectorial agrupada por capas.
+
+Pendiente:
+- Unidades físicas calibradas (mm/in), dimensiones exactas y cotas asociativas.
+- Importación completa de SVG/DXF y formatos DWG, PDF y STEP.
+- Motor geométrico CAD, modelo 3D paramétrico y funciones reales de plegado/láser.
+- Exportación DXF de fabricación, PDF técnico, postprocesadores CNC y validación de máquina.
+
+Las coordenadas actuales son unidades internas del lienzo y no deben considerarse medidas físicas.
 
 ## Arquitectura inicial
 El primer prototipo se construye como aplicación web con React, TypeScript y Vite. Esta base permite validar la experiencia en escritorio y móvil; más adelante se podrá empaquetar para escritorio y móvil y conectar un motor geométrico CAD y exportadores industriales.
