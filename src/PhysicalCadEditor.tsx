@@ -134,7 +134,7 @@ export default function PhysicalCadEditor(props: Props) {
     }
     if (draft) {
       const point = worldPoint(event);
-      const end = constrainDrawingEnd({ x: draft.startX, y: draft.startY }, point, tool, event.shiftKey);
+      const end = tool === 'select' ? point : constrainDrawingEnd({ x: draft.startX, y: draft.startY }, point, tool, event.shiftKey);
       setDraft(current => current ? { ...current, endX: end.x, endY: end.y } : null);
     }
   }
@@ -152,7 +152,7 @@ export default function PhysicalCadEditor(props: Props) {
     if (!draft) return;
     if (tool === 'select') { setDraft(null); return; }
     const point = worldPoint(event);
-    const end = tool === 'select' ? point : constrainDrawingEnd({ x: draft.startX, y: draft.startY }, point, tool, event.shiftKey);
+    const end = constrainDrawingEnd({ x: draft.startX, y: draft.startY }, point, tool, event.shiftKey);
     const dx = end.x - draft.startX, dy = end.y - draft.startY;
     try {
       let shape: CadShape;
