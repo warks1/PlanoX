@@ -318,6 +318,32 @@ function App() {
     }
   }
 
+  function exportProjectFile() {
+    const project: PlanoXProject = {version:1,shapes,layers,activeLayerId,material,thickness};
+    const blob = new Blob([JSON.stringify(project,null,2)], {type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = 'PlanoX-proyecto.planox'; anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function openPendingProject() {
+    if (!pendingProject) return;
+    setShapes(pendingProject.shapes);
+    setLayers(pendingProject.layers);
+    setActiveLayerId(pendingProject.activeLayerId);
+    setMaterial(pendingProject.material);
+    setThickness(pendingProject.thickness);
+    nextId.current = Math.max(0, ...pendingProject.shapes.map(shape => shape.id)) + 1;
+    setSelectedId(null);
+    setDraft(null);
+    setDrawing(false);
+    undoStack.current = [];
+    redoStack.current = [];
+    setPendingProject(null);
+    setImportMessage('Proyecto abierto. Guarda los cambios en este navegador si quieres conservarlos.');
+  }
+
   function updateSelectedCoordinate(key: 'x1' | 'y1' | 'x2' | 'y2', value: string) {
     const number = Number(value);
     if (!Number.isFinite(number) || selectedId === null) return;
