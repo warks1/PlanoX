@@ -22,6 +22,7 @@ function App() {
   const [mode, setMode] = useState<'laser' | 'bend'>('bend');
   const [tool, setTool] = useState<Tool>('select');
   const [zoom, setZoom] = useState(1);
+  const [snapToGrid, setSnapToGrid] = useState(false);
   const [shapes, setShapes] = useState<Shape[]>(initialShapes);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [layers, setLayers] = useState<DrawingLayer[]>([{id:'geometry',name:'Geometría',visible:true,locked:false,color:'#1458b8'},{id:'imported',name:'Importados',visible:true,locked:false,color:'#16866a'}]);
@@ -201,6 +202,11 @@ function App() {
     };
   }
 
+  function drawingPoint(e: React.PointerEvent<SVGSVGElement>) {
+    const point = pointFromEvent(e);
+    return snapToGrid ? {x:Math.round(point.x/20)*20,y:Math.round(point.y/20)*20} : point;
+  }
+
   function startDrawing(e: React.PointerEvent<SVGSVGElement>) {
     if (tool === 'select') {
       const target = e.target as SVGElement;
@@ -222,7 +228,7 @@ function App() {
     if (layers.find(layer => layer.id === activeLayerId)?.locked) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    const p = pointFromEvent(e);
+    const p = drawingPoint(e);
     setDrawing(true);
     setDraft({ id: nextId.current, type: tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y, layerId: activeLayerId });
   }
@@ -239,14 +245,14 @@ function App() {
       return;
     }
     if (!drawing || !draft) return;
-    const p = pointFromEvent(e);
+    const p = drawingPoint(e);
     setDraft({ ...draft, x2: p.x, y2: p.y });
   }
 
   function finishDrawing(e: React.PointerEvent<SVGSVGElement>) {
     if (dragRef.current) { dragRef.current = null; return; }
     if (!drawing || !draft) return;
-    const p = pointFromEvent(e);
+    const p = drawingPoint(e);
     const finished = { ...draft, x2: p.x, y2: p.y };
     if (Math.hypot(finished.x2 - finished.x1, finished.y2 - finished.y1) > 4) {
       recordHistory();
@@ -340,7 +346,7 @@ function App() {
             </div>
             <div className="toolbar-separator"/>
             <div className="toolbar-spacer"/>
-            <button className="tool-btn" onClick={undo} title="Deshacer"><Undo2 size={17}/></button><button className="tool-btn" onClick={redo} title="Rehacer"><Redo2 size={17}/></button><button className="tool-btn" disabled title="Ajustar vista pendiente"><Maximize2 size={17}/></button>
+            <button className="tool-btn" onClick={undo} title="Deshacer"><Undo2 size={17}/></button><button className="tool-btn" onClick={redo} title="Rehacer"><Redo2 size={17}/></button><button className={snapToGrid ? "tool-btn chosen" : "tool-btn"} onClick={() => setSnapToGrid(value => !value)} title="Ajustar a rejilla (20 unidades)"><Grid2X2 size={17}/></button><button className="tool-btn" disabled title="Ajustar vista pendiente"><Maximize2 size={17}/></button>
           </div>
 
           <div className="canvas-card">
@@ -357,7 +363,7 @@ function App() {
               <div className="canvas-floating"><button onClick={() => setZoom(value => Math.max(0.25, Number((value / 1.25).toFixed(2))))} title="Alejar"><Minus size={15}/></button><span>{Math.round(zoom * 100)}%</span><button onClick={() => setZoom(value => Math.min(4, Number((value * 1.25).toFixed(2))))} title="Acercar"><Plus size={15}/></button></div>
               <div className="canvas-hint"><Pencil size={14}/> {tool === 'select' ? 'Toca una entidad para seleccionarla y arrástrala para moverla' : 'Pulsa y arrastra para dibujar'} · Compatible con dedo y stylus</div>
             </div>
-            <div className="canvas-footer"><span><span className="live-dot"/> Listo para diseñar</span><span>{shapes.length} elementos · Rejilla activa · Ajuste desactivado</span></div>
+            <div className="canvas-footer"><span><span className="live-dot"/> Listo para diseñar</span><span>{shapes.length} elementos · Rejilla activa · Ajuste {snapToGrid ? "activado" : "desactivado"}</span></div>
           </div>
           <div className="bottom-status"><span><span className="live-dot"/> {saved ? 'Proyecto guardado localmente' : 'Cambios en esta sesión'}</span><span>{pointerLabel}</span><span>Versión prototipo 0.1</span></div>
         </section>
