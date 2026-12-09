@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calibrateShapes } from './model';
+import { addCadDimension } from './dimensions';
 import { createPhysicalPlanoXProject, isPlanoXProjectV2, migratePlanoXProjectV1, parsePlanoXProject, serializePlanoXProject } from './project-v2';
 import type { PlanoXProject } from './project';
 
