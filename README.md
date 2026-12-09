@@ -42,4 +42,4 @@ El primer prototipo se construye como aplicación web con React, TypeScript y Vi
 La conversión entre formatos puede perder información cuando los formatos no comparten las mismas capacidades. PlanoX conservará el original, mostrará un informe de importación y permitirá revisar unidades, escala y entidades no compatibles. Un DXF geométrico no equivale por sí solo a un programa CNC listo para cualquier máquina: la generación de código requerirá postprocesadores específicos y validación en taller.
 
 ## Desarrollo
-Consulta `docs/ROADMAP.md`, `docs/PRODUCT_SPEC.md` y `docs/IMPORT_FORMATS.md`.
+Consulta `docs/ROADMAP.md`, `docs/PRODUCT_SPEC.md`, `docs/IMPORT_FORMATS.md`, `docs/GEOMETRY_MODEL.md` y `docs/TEST_PLAN.md`.
