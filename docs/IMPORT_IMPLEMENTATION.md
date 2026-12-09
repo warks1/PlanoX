@@ -158,3 +158,16 @@ Se ha añadido `src/dxf-physical.ts` con `dxfToCadDocument`:
 - Dispone de pruebas unitarias para milímetros, pulgadas, unidades ausentes/desconocidas y datos inválidos.
 
 **Importante:** este conversor está aislado y probado en código, pero todavía no está conectado al flujo de importación de `App.tsx`. La interfaz sigue ajustando el DXF al lienzo en coordenadas visuales. No mezclar todavía las coordenadas físicas convertidas con las coordenadas de pantalla. La siguiente integración debe introducir una transformación explícita entre modelo en mm y vista SVG, y migrar el guardado del proyecto de forma versionada.
+
+
+## Calibración explícita de DXF sin INSUNITS (módulo aislado)
+
+`dxfToUncalibratedShapes` permite extraer líneas y círculos en las coordenadas originales del DXF cuando el archivo no declara unidades o estas no son fiables:
+
+- Preserva las coordenadas originales sin convertirlas a mm ni ajustarlas al lienzo.
+- Rechaza coordenadas no finitas, radios inválidos, identificadores fuera del rango seguro y capas inválidas.
+- La geometría resultante se puede pasar a `calibrateShapes` con dos puntos de referencia y una distancia real conocida.
+- La calibración aplica una escala uniforme y traslada el primer punto al origen. No corrige rotación, perspectiva ni deformación.
+- El usuario debe verificar la distancia de referencia y otras cotas del plano original.
+
+Este es un puente de datos para una futura interfaz de calibración; todavía no está conectado al diálogo de importación de `App.tsx`. El flujo visual actual de importación DXF no cambia.
