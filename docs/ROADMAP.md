@@ -13,7 +13,8 @@
 - Rejilla, ajuste (snap), restricciones horizontales/verticales.
 - Cotas asociativas y entrada numérica exacta.
 - [x] Capas básicas: crear, activar, ocultar y bloquear.
-- [ ] Deshacer/rehacer y selección múltiple.
+- [x] Deshacer/rehacer básico para cambios geométricos.
+- [ ] Selección múltiple.
 - [x] Edición numérica de coordenadas internas X1/Y1/X2/Y2 (unidades de lienzo).
 - [ ] Sistema de unidades físicas, escala calibrada y edición de dimensiones reales.
 - Importar SVG y DXF; inspección previa y conversión a modelo interno editable.
@@ -33,7 +34,8 @@
 - Geometría interior/exterior, lead-ins y marcado por capas.
 - Comprobación de contornos abiertos y geometrías duplicadas.
 - Nesting y estimación de aprovechamiento.
-- Exportación DXF/SVG con escala y unidades explícitas.
+- [x] Exportación SVG básica por capas (unidades internas de lienzo; sin calibración física).
+- [ ] Exportación DXF con escala y unidades físicas explícitas.
 - Importación/exportación DWG con biblioteca y licencias adecuadas.
 - Importación STEP (y posteriormente IGES) para referencia y edición 3D compatible.
 
