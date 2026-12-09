@@ -4,7 +4,7 @@ import type { CadDocument, CadShape } from './model';
 import type { ProjectLayer } from './project';
 import { fitCadDocumentToViewport } from './model-viewport';
 import { screenToWorld } from './geometry';
-import { addCadShape, deleteCadShape, moveCadShape, setCadCoordinate, type CadCoordinate } from './model-edit';
+import { addCadShape, deleteCadShape, moveCadShapes, setCadCoordinate, type CadCoordinate } from './model-edit';
 import { createPhysicalPlanoXProject, serializePlanoXProject } from './project-v2';
 import { snapWorldPoint } from './snap';
 import { constrainDrawingEnd } from './drawing-constraints';
@@ -37,6 +37,7 @@ export default function PhysicalCadEditor(props: Props) {
   const [document, setDocument] = useState(props.initialDocument);
   const [tool, setTool] = useState<Tool>('select');
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [activeLayerId, setActiveLayerId] = useState(props.initialActiveLayerId);
   const [zoom, setZoom] = useState(1);
   const [snapEnabled, setSnapEnabled] = useState(true);
@@ -45,7 +46,7 @@ export default function PhysicalCadEditor(props: Props) {
   const [undoItems, setUndoItems] = useState<CadDocument[]>([]);
   const [redoItems, setRedoItems] = useState<CadDocument[]>([]);
   const svgRef = useRef<SVGSVGElement>(null);
-  const dragRef = useRef<{ id: number; startX: number; startY: number; original: CadDocument } | null>(null);
+  const dragRef = useRef<{ ids: number[]; startX: number; startY: number; original: CadDocument } | null>(null);
   const nextId = useRef(Math.max(0, ...props.initialDocument.shapes.map(shape => shape.id)) + 1);
   const fitted = useMemo(() => fitCadDocumentToViewport(props.initialDocument, { ...VIEW, padding: 48 }), []);
   const transform = {
@@ -69,6 +70,7 @@ export default function PhysicalCadEditor(props: Props) {
     setDocument(previous);
     props.onDocumentChange(previous);
     setSelectedId(null);
+    setSelectedIds([]);
   }
 
   function redo() {
@@ -79,6 +81,7 @@ export default function PhysicalCadEditor(props: Props) {
     setDocument(next);
     props.onDocumentChange(next);
     setSelectedId(null);
+    setSelectedIds([]);
   }
 
   function worldPoint(event: React.PointerEvent<SVGSVGElement>) {
@@ -105,13 +108,24 @@ export default function PhysicalCadEditor(props: Props) {
     if (tool === 'select') {
       const node = (event.target as SVGElement).closest('[data-cad-id]');
       const id = node ? Number(node.getAttribute('data-cad-id')) : null;
-      setSelectedId(id);
-      if (id === null) return;
-      const shape = document.shapes.find(item => item.id === id);
-      if (!shape) return;
-      const layer = props.layers.find(item => item.id === shape.layerId);
-      if (layer?.locked) return;
-      dragRef.current = { id, startX: point.x, startY: point.y, original: document };
+      if (id === null) {
+        if (!event.shiftKey) { setSelectedId(null); setSelectedIds([]); }
+        return;
+      }
+      const alreadySelected = selectedIds.includes(id);
+      const nextIds = event.shiftKey
+        ? (alreadySelected ? selectedIds.filter(item => item !== id) : [...selectedIds, id])
+        : (alreadySelected ? selectedIds : [id]);
+      setSelectedIds(nextIds);
+      const primary = nextIds.includes(id) ? id : (nextIds[nextIds.length - 1] ?? null);
+      setSelectedId(primary);
+      if (!nextIds.includes(id)) return;
+      const movableIds = nextIds.filter(selected => {
+        const shape = document.shapes.find(item => item.id === selected);
+        return shape && !props.layers.find(item => item.id === shape.layerId)?.locked;
+      });
+      if (!movableIds.includes(id) || movableIds.length === 0) return;
+      dragRef.current = { ids: movableIds, startX: point.x, startY: point.y, original: document };
       event.currentTarget.setPointerCapture(event.pointerId);
       return;
     }
@@ -126,7 +140,7 @@ export default function PhysicalCadEditor(props: Props) {
     if (drag) {
       const point = worldPoint(event);
       try {
-        const next = moveCadShape(drag.original, drag.id, point.x - drag.startX, point.y - drag.startY);
+        const next = moveCadShapes(drag.original, drag.ids, point.x - drag.startX, point.y - drag.startY);
         setDocument(next);
         props.onDocumentChange(next);
       } catch { /* No se aplica una transformación fuera del rango válido. */ }
@@ -209,7 +223,7 @@ export default function PhysicalCadEditor(props: Props) {
   function renderShape(shape: CadShape) {
     const layer = props.layers.find(item => item.id === shape.layerId);
     if (layer?.visible === false) return null;
-    const selected = selectedId === shape.id;
+    const selected = selectedIds.includes(shape.id);
     const stroke = selected ? '#e28a19' : layer?.color || '#1458b8';
     const common = { stroke, strokeWidth: selected ? 3.5 : 2.2, fill: 'none' as const, vectorEffect: 'non-scaling-stroke' as const, 'data-cad-id': shape.id };
     const hit = { stroke: 'transparent', strokeWidth: 42 / zoom, fill: 'none' as const, pointerEvents: 'stroke' as const, 'data-cad-id': shape.id };
@@ -243,7 +257,7 @@ export default function PhysicalCadEditor(props: Props) {
           {(['select','line','rect','circle'] as Tool[]).map(item => <button key={item} onClick={() => setTool(item)} aria-pressed={tool===item} style={{padding:'8px 12px',borderRadius:8,border:'1px solid #cbd7e6',background:tool===item?'#e7f0ff':'#fff'}}>{({select:'Seleccionar',line:'Línea',rect:'Rectángulo',circle:'Círculo'} as Record<Tool,string>)[item]}</button>)}
           <label style={{display:'inline-flex',alignItems:'center',gap:5,fontSize:12}}><input type="checkbox" checked={snapEnabled} onChange={event => setSnapEnabled(event.target.checked)}/> Ajuste mm</label>
           <label style={{display:'inline-flex',alignItems:'center',gap:4,fontSize:12}}>Paso <input aria-label="Paso de rejilla en milímetros" type="number" min="0.001" step="0.1" value={gridStepMm} onChange={event => { const value=Number(event.target.value); if (Number.isFinite(value) && value>0) setGridStepMm(value); }} style={{width:64,padding:5}}/> mm</label>
-          <span style={{marginLeft:'auto',fontVariantNumeric:'tabular-nums'}}>Zoom {Math.round(zoom*100)}%</span>
+          <span style={{fontSize:12,color:'#60718a'}}>{selectedIds.length} seleccionada(s) · Shift+clic para añadir/quitar</span><span style={{marginLeft:'auto',fontVariantNumeric:'tabular-nums'}}>Zoom {Math.round(zoom*100)}%</span>
           <button onClick={() => setZoom(value => Math.max(.1, value/1.2))}>−</button><button onClick={() => setZoom(value => Math.min(20, value*1.2))}>+</button>
         </div>
         <svg ref={svgRef} viewBox="0 0 800 500" style={{width:'100%',height:'min(65vh,620px)',minHeight:320,background:'#fbfdff',border:'1px solid #e4ebf4',touchAction:'none',borderRadius:8,cursor:tool==='select'?'move':'crosshair'}} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { const drag=dragRef.current; dragRef.current=null; if (drag) { setDocument(drag.original); props.onDocumentChange(drag.original); } setDraft(null); }}>
