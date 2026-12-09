@@ -26,20 +26,22 @@ Implementado inicialmente:
 - Deshacer/rehacer básico para cambios geométricos.
 - Guardado y recuperación local del proyecto en el navegador.
 - Exportación e importación de proyectos portátiles `.planox` con validación de estructura.
-- Primer módulo geométrico aislado con conversión de unidades, transformación mundo/pantalla y calibración (todavía no conectado al lienzo).
+- Núcleo geométrico físico en mm con calibración, validación y operaciones de edición inmutables.
+- Editor físico inicial para proyectos `.planox` v2 calibrados: dibujo, selección, movimiento, edición numérica, medidas derivadas, deshacer/rehacer y zoom independiente de la escala física.
+- Guardado local y exportación de proyectos físicos v2; recuperación del último proyecto físico guardado al iniciar.
 - Importación parcial de SVG básico y DXF ASCII.
 - Exportación SVG vectorial agrupada por capas.
 
 Pendiente:
-- Unidades físicas calibradas (mm/in), dimensiones exactas y cotas asociativas.
+- Cotas asociativas, restricciones geométricas, snapping con rejilla física y selección múltiple.
+- Pruebas manuales del editor físico con ratón, pantallas táctiles y stylus.
+- Calibración gráfica DXF y comprobaciones dimensionales antes de fabricación.
 - Importación completa de SVG/DXF y formatos DWG, PDF y STEP.
 - Motor geométrico CAD, modelo 3D paramétrico y funciones reales de plegado/láser.
 - Exportación DXF de fabricación, PDF técnico, postprocesadores CNC y validación de máquina.
 
 ## Calidad y pruebas
-La auditoría de dependencias, la compilación y las pruebas unitarias se ejecutan en GitHub Actions. Las pruebas actuales cubren conversiones de unidades, transformaciones geométricas básicas y lectura inicial de entidades DXF ASCII. Las pruebas manuales en navegador, táctil y stylus siguen pendientes.
-
-Las coordenadas actuales son unidades internas del lienzo y no deben considerarse medidas físicas.
+La auditoría de dependencias, la compilación y las pruebas unitarias se ejecutan en GitHub Actions. La última ejecución de código (48264570328) superó 76 pruebas, auditoría de dependencias, type-check y build. El editor legacy sigue utilizando coordenadas internas de lienzo; el editor físico v2 trabaja en mm solo cuando el proyecto está calibrado. Las pruebas manuales en navegador, táctil y stylus siguen pendientes.
 
 ## Arquitectura inicial
 El primer prototipo se construye como aplicación web con React, TypeScript y Vite. Esta base permite validar la experiencia en escritorio y móvil; más adelante se podrá empaquetar para escritorio y móvil y conectar un motor geométrico CAD y exportadores industriales.
@@ -48,4 +50,4 @@ El primer prototipo se construye como aplicación web con React, TypeScript y Vi
 La conversión entre formatos puede perder información cuando los formatos no comparten las mismas capacidades. PlanoX conservará el original, mostrará un informe de importación y permitirá revisar unidades, escala y entidades no compatibles. Un DXF geométrico no equivale por sí solo a un programa CNC listo para cualquier máquina: la generación de código requerirá postprocesadores específicos y validación en taller.
 
 ## Desarrollo
-Consulta `docs/ROADMAP.md`, `docs/PRODUCT_SPEC.md`, `docs/IMPORT_FORMATS.md`, `docs/GEOMETRY_MODEL.md` y `docs/TEST_PLAN.md`.
+Consulta `docs/ROADMAP.md`, `docs/PRODUCT_SPEC.md`, `docs/IMPORT_FORMATS.md`, `docs/GEOMETRIC_MODEL_MM.md` y `docs/TEST_PLAN.md`.
