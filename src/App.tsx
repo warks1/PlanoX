@@ -35,9 +35,6 @@ function App() {
   const [thickness, setThickness] = useState('2.00');
   const [material, setMaterial] = useState('Acero S235');
   const [show3d, setShow3d] = useState(true);
-  const [dimension, setDimension] = useState('120');
-  const [unit, setUnit] = useState('mm');
-  const [activeView, setActiveView] = useState('Plano');
   const [saved, setSaved] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [importMessage, setImportMessage] = useState('');
@@ -256,14 +253,12 @@ function App() {
               <button className="tool-btn" title="Acotar"><Ruler size={17}/></button>
             </div>
             <div className="toolbar-separator"/>
-            <label className="dimension-input"><span>Longitud</span><input value={dimension} onChange={e => setDimension(e.target.value)} aria-label="Longitud exacta"/><b>{unit}</b></label>
-            <select className="unit-select" value={unit} onChange={e => setUnit(e.target.value)}><option>mm</option><option>cm</option><option>in</option></select>
             <div className="toolbar-spacer"/>
             <button className="tool-btn" onClick={undo} title="Deshacer"><Undo2 size={17}/></button><button className="tool-btn" onClick={redo} title="Rehacer"><Redo2 size={17}/></button><button className="tool-btn"><Maximize2 size={17}/></button>
           </div>
 
           <div className="canvas-card">
-            <div className="canvas-heading"><div><span className="live-dot"/> Plano 2D <span className="muted">· escala de trabajo 1:1</span></div><div className="canvas-meta">X 0.00 · Y 0.00 · {unit}</div></div>
+            <div className="canvas-heading"><div><span className="live-dot"/> Plano 2D <span className="muted">· coordenadas de lienzo</span></div><div className="canvas-meta">Coordenadas internas · sin escala física calibrada</div></div>
             <div className="canvas-area">
               <svg ref={svgRef} viewBox="0 0 800 500" className={tool === 'select' ? 'drawing-svg select-mode' : 'drawing-svg draw-mode'} onPointerDown={startDrawing} onPointerMove={moveDrawing} onPointerUp={finishDrawing} onPointerCancel={() => {setDrawing(false);setDraft(null);dragRef.current=null;}}>
                 <defs><pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8eef8" strokeWidth="1"/></pattern><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#smallGrid)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#d7e2f2" strokeWidth="1.2"/></pattern></defs>
