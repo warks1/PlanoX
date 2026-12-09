@@ -87,3 +87,12 @@ export function setCadDimensionValue(document: CadDocument, dimensionId: number,
 export function cadDimensionLabel(document: CadDocument, dimension: CadDimension): string {
   return getCadDimensionValue(document, dimension).toFixed(dimension.precision) + ' mm';
 }
+
+/** Elimina una cota sin modificar la geometría asociada. */
+export function deleteCadDimension(document: CadDocument, dimensionId: number): CadDocument {
+  assertDocument(document);
+  if (!document.dimensions?.some(item => item.id === dimensionId)) throw new Error('No existe la cota que se quiere eliminar.');
+  const next = { ...document, dimensions: document.dimensions.filter(item => item.id !== dimensionId).map(item => ({ ...item })) };
+  assertDocument(next);
+  return next;
+}
