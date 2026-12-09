@@ -184,3 +184,8 @@ Se ha añadido `src/dxf-calibration.ts` con `calibrateDxfToMillimeters`:
 - Las pruebas verifican una línea de 100 unidades convertida a 250 mm y el escalado del radio de un círculo.
 
 El módulo está probado pero aún no está conectado al diálogo de importación ni al editor. No se debe confundir este conversor con una calibración visual interactiva ya disponible en la aplicación.
+
+
+### Reconocimiento de proyectos físicos v2 en la importación
+
+El selector `.planox` reconoce y valida también el esquema v2. Si el proyecto contiene geometría `space: mm`, la interfaz informa de que está calibrada y valida su estructura, pero no la abre en el lienzo antiguo. La apertura y edición directa de documentos v2 queda bloqueada explícitamente hasta integrar el modelo físico con la transformación de vista; así se evita reinterpretar milímetros como píxeles.
