@@ -1,6 +1,6 @@
 import type { CadDocument } from './model';
 import { validateCadDocument } from './model';
-import type { PlanoXProject, ProjectLayer, ProjectShape } from './project';
+import { isPlanoXProject, type PlanoXProject, type ProjectLayer, type ProjectShape } from './project';
 
 /**
  * Versión 2 distingue explícitamente geometría física de documentos antiguos
@@ -97,4 +97,23 @@ export function createPhysicalPlanoXProject(
   };
   if (!isPlanoXProjectV2(project)) throw new Error('No se puede crear un proyecto físico con geometría o metadatos inválidos.');
   return project;
+}
+
+/** Lee un archivo nativo v1 o v2 y devuelve siempre el esquema explícito v2. */
+export function parsePlanoXProject(source: string): PlanoXProjectV2 {
+  let value: unknown;
+  try {
+    value = JSON.parse(source);
+  } catch {
+    throw new Error('El archivo PlanoX no contiene JSON válido.');
+  }
+  if (isPlanoXProjectV2(value)) return value;
+  if (isPlanoXProject(value)) return migratePlanoXProjectV1(value);
+  throw new Error('El archivo PlanoX no tiene una estructura válida o pertenece a una versión incompatible.');
+}
+
+/** Serializa únicamente proyectos v2 validados. */
+export function serializePlanoXProject(project: PlanoXProjectV2): string {
+  if (!isPlanoXProjectV2(project)) throw new Error('No se puede guardar un proyecto PlanoX inválido.');
+  return JSON.stringify(project, null, 2);
 }
