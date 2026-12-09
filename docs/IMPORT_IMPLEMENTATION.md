@@ -69,3 +69,12 @@ Limitaciones pendientes: renombrar y borrar capas, mover entidades entre capas, 
 ## Precisión y cotas: estado real
 
 Las cifras de coordenadas editables en el panel son coordenadas del lienzo SVG, no milímetros. Se han retirado las cotas de ejemplo que parecían medidas reales y los controles de unidad/longitud que todavía no tenían efecto geométrico. Las cotas asociativas, la calibración física, el sistema mm/in y las restricciones geométricas siguen pendientes. No utilizar el prototipo para liberar planos de fabricación.
+
+
+## Guardado local del proyecto
+
+- El botón Guardar proyecto almacena el documento actual en el almacenamiento local del navegador.
+- Se guardan entidades 2D, capas, capa activa, material y espesor de referencia.
+- Al abrir la aplicación se intenta recuperar el último documento guardado.
+- Se valida la estructura básica de los datos antes de cargarlos; si el almacenamiento falla o contiene datos inválidos, se conserva un documento nuevo.
+- El guardado es local a ese navegador/dispositivo. No existe todavía sincronización en la nube, gestión de varios proyectos ni control de versiones.
