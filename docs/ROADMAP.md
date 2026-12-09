@@ -19,7 +19,8 @@
 - [x] Guardado local y archivo portátil .planox con validación.
 - [ ] Selección múltiple.
 - [x] Edición numérica de coordenadas internas X1/Y1/X2/Y2 (unidades de lienzo).
-- [ ] Sistema de unidades físicas, escala calibrada y edición de dimensiones reales.
+- [x] Núcleo geométrico inicial en mm con calibración uniforme y validación (aún no integrado en el editor).
+- [ ] Integrar el modelo en mm como fuente única del editor, guardado e importadores.
 - [x] Importación inicial parcial SVG básico y DXF ASCII con previsualización.
 - [ ] Completar importación SVG/DXF, curvas, bloques, transformaciones, unidades y preservación de capas originales.
 - Importar PDF vectorial como geometría cuando sea posible; PDF escaneado e imágenes como fondo calibrable.
