@@ -7,10 +7,13 @@
 - [ ] Primer prototipo interactivo de dibujo.
 
 ## Etapa 1 — Editor 2D e importación esencial
-- Herramientas de línea, rectángulo, círculo, arco y recorte.
+- [x] Herramientas iniciales de línea, rectángulo y círculo.
+- [x] Selección individual, movimiento por arrastre y eliminación de entidades.
+- [ ] Herramientas de arco nativo y recorte.
 - Rejilla, ajuste (snap), restricciones horizontales/verticales.
 - Cotas asociativas y entrada numérica exacta.
-- Deshacer/rehacer, selección múltiple y capas.
+- [ ] Deshacer/rehacer, selección múltiple y capas.
+- [ ] Edición numérica de coordenadas y dimensiones.
 - Importar SVG y DXF; inspección previa y conversión a modelo interno editable.
 - Importar PDF vectorial como geometría cuando sea posible; PDF escaneado e imágenes como fondo calibrable.
 - Informe de importación, detección de unidades/escala y avisos de elementos no compatibles.
