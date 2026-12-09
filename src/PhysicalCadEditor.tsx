@@ -7,6 +7,7 @@ import { screenToWorld } from './geometry';
 import { addCadShape, deleteCadShape, moveCadShape, setCadCoordinate, type CadCoordinate } from './model-edit';
 import { createPhysicalPlanoXProject, serializePlanoXProject } from './project-v2';
 import { snapWorldPoint } from './snap';
+import { constrainDrawingEnd } from './drawing-constraints';
 
 type Tool = 'select' | 'line' | 'rect' | 'circle';
 type Props = {
@@ -131,7 +132,8 @@ export default function PhysicalCadEditor(props: Props) {
     }
     if (draft) {
       const point = worldPoint(event);
-      setDraft(current => current ? { ...current, endX: point.x, endY: point.y } : null);
+      const end = constrainDrawingEnd({ x: draft.startX, y: draft.startY }, point, tool, event.shiftKey);
+      setDraft(current => current ? { ...current, endX: end.x, endY: end.y } : null);
     }
   }
 
@@ -148,7 +150,7 @@ export default function PhysicalCadEditor(props: Props) {
     if (!draft) return;
     if (tool === 'select') { setDraft(null); return; }
     const point = worldPoint(event);
-    const end = { x: point.x, y: point.y };
+    const end = constrainDrawingEnd({ x: draft.startX, y: draft.startY }, point, tool, event.shiftKey);
     const dx = end.x - draft.startX, dy = end.y - draft.startY;
     try {
       let shape: CadShape;
@@ -235,7 +237,7 @@ export default function PhysicalCadEditor(props: Props) {
           {draftShape}
         </svg>
         <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap',fontSize:12,color:'#60718a',paddingTop:8}}>
-          <span>{document.shapes.length} entidades · Documento calibrado</span><span>{snapEnabled ? 'Snap activo: '+gridStepMm+' mm' : 'Snap desactivado'} · zoom solo visual</span>
+          <span>{document.shapes.length} entidades · Documento calibrado</span><span>{snapEnabled ? 'Snap activo: '+gridStepMm+' mm' : 'Snap desactivado'} · Shift: línea ortogonal / cuadrado</span>
         </div>
       </section>
       <aside style={{background:'#fff',border:'1px solid #dce5f0',borderRadius:14,padding:16}}>
