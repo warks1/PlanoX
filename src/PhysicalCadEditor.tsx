@@ -6,6 +6,7 @@ import { fitCadDocumentToViewport } from './model-viewport';
 import { screenToWorld } from './geometry';
 import { addCadShape, deleteCadShape, moveCadShape, setCadCoordinate, type CadCoordinate } from './model-edit';
 import { createPhysicalPlanoXProject, serializePlanoXProject } from './project-v2';
+import { snapWorldPoint } from './snap';
 
 type Tool = 'select' | 'line' | 'rect' | 'circle';
 type Props = {
@@ -35,6 +36,8 @@ export default function PhysicalCadEditor(props: Props) {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [activeLayerId, setActiveLayerId] = useState(props.initialActiveLayerId);
   const [zoom, setZoom] = useState(1);
+  const [snapEnabled, setSnapEnabled] = useState(true);
+  const [gridStepMm, setGridStepMm] = useState(1);
   const [draft, setDraft] = useState<{ startX: number; startY: number; endX: number; endY: number } | null>(null);
   const [undoItems, setUndoItems] = useState<CadDocument[]>([]);
   const [redoItems, setRedoItems] = useState<CadDocument[]>([]);
@@ -90,7 +93,8 @@ export default function PhysicalCadEditor(props: Props) {
       x = (event.clientX - rect.left) * VIEW.width / rect.width;
       y = (event.clientY - rect.top) * VIEW.height / rect.height;
     }
-    return screenToWorld({ x, y }, transform);
+    const world = screenToWorld({ x, y }, transform);
+    return snapWorldPoint(world, snapEnabled ? gridStepMm : null);
   }
 
   function onPointerDown(event: React.PointerEvent<SVGSVGElement>) {
@@ -219,6 +223,8 @@ export default function PhysicalCadEditor(props: Props) {
       <section style={{background:'#fff',border:'1px solid #dce5f0',borderRadius:14,padding:12,minWidth:0}}>
         <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:10}}>
           {(['select','line','rect','circle'] as Tool[]).map(item => <button key={item} onClick={() => setTool(item)} aria-pressed={tool===item} style={{padding:'8px 12px',borderRadius:8,border:'1px solid #cbd7e6',background:tool===item?'#e7f0ff':'#fff'}}>{({select:'Seleccionar',line:'Línea',rect:'Rectángulo',circle:'Círculo'} as Record<Tool,string>)[item]}</button>)}
+          <label style={{display:'inline-flex',alignItems:'center',gap:5,fontSize:12}}><input type="checkbox" checked={snapEnabled} onChange={event => setSnapEnabled(event.target.checked)}/> Ajuste mm</label>
+          <label style={{display:'inline-flex',alignItems:'center',gap:4,fontSize:12}}>Paso <input aria-label="Paso de rejilla en milímetros" type="number" min="0.001" step="0.1" value={gridStepMm} onChange={event => { const value=Number(event.target.value); if (Number.isFinite(value) && value>0) setGridStepMm(value); }} style={{width:64,padding:5}}/> mm</label>
           <span style={{marginLeft:'auto',fontVariantNumeric:'tabular-nums'}}>Zoom {Math.round(zoom*100)}%</span>
           <button onClick={() => setZoom(value => Math.max(.1, value/1.2))}>−</button><button onClick={() => setZoom(value => Math.min(20, value*1.2))}>+</button>
         </div>
@@ -229,7 +235,7 @@ export default function PhysicalCadEditor(props: Props) {
           {draftShape}
         </svg>
         <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap',fontSize:12,color:'#60718a',paddingTop:8}}>
-          <span>{document.shapes.length} entidades · Documento calibrado</span><span>Modelo maestro en milímetros · zoom solo visual</span>
+          <span>{document.shapes.length} entidades · Documento calibrado</span><span>{snapEnabled ? 'Snap activo: '+gridStepMm+' mm' : 'Snap desactivado'} · zoom solo visual</span>
         </div>
       </section>
       <aside style={{background:'#fff',border:'1px solid #dce5f0',borderRadius:14,padding:16}}>
