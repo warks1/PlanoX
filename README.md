@@ -25,6 +25,7 @@ Implementado inicialmente:
 - Edición de coordenadas internas del lienzo.
 - Deshacer/rehacer básico para cambios geométricos.
 - Guardado y recuperación local del proyecto en el navegador.
+- Exportación e importación de proyectos portátiles `.planox` con validación de estructura.
 - Primer módulo geométrico aislado con conversión de unidades, transformación mundo/pantalla y calibración (todavía no conectado al lienzo).
 - Importación parcial de SVG básico y DXF ASCII.
 - Exportación SVG vectorial agrupada por capas.
