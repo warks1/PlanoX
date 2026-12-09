@@ -10,6 +10,10 @@ Este documento separa las pruebas de compilación de la validación funcional en
 - [x] Pruebas unitarias del núcleo de calibración física (escala uniforme, radios, validación y errores).
 - [x] Conversión aislada de DXF a mm cuando INSUNITS es conocido (milímetros y pulgadas).
 - [x] Proyección mm → lienzo con pruebas de escala, inversión del eje Y, centrado y validación de geometría.
+- [x] Snap físico configurable en mm, incluyendo coordenadas negativas, incrementos decimales y desactivación sin pérdida de precisión.
+- [x] Restricciones geométricas de dibujo con Shift: líneas ortogonales y rectángulos cuadrados.
+- [x] Cotas asociativas: derivación de longitud/ancho/alto/diámetro, edición de valor objetivo, referencias compatibles y eliminación segura.
+- [x] Persistencia de cotas asociativas en el round-trip del proyecto PlanoX v2.
 - [x] Esquema PlanoX v2 con pruebas de migración v1 sin asignar unidades implícitas y validación de documentos físicos.
 - [x] Planificador de mosaico A4 1:1: orientación, márgenes, solape, cobertura geométrica y bloqueo de documentos no calibrados.
 - [x] Calibración DXF mediante dos puntos originales y distancia conocida, con exportación de proyecto v2 en mm desde el diálogo de importación.
@@ -21,7 +25,10 @@ Este documento separa las pruebas de compilación de la validación funcional en
 ## Pruebas dimensionales y de impresión (pendientes)
 
 - [ ] Comprobar que todas las cotas se calculan desde geometría en mm y no desde coordenadas SVG/píxeles.
-- [ ] Cambiar una geometría y verificar que sus cotas asociativas se actualizan correctamente.
+- [x] Prueba unitaria: cambiar una geometría y verificar que sus cotas asociativas se actualizan correctamente.
+- [x] Prueba unitaria: cambiar el valor de una cota y verificar que la geometría se modifica manteniendo la asociación.
+- [x] Prueba unitaria: guardar y volver a abrir un proyecto v2 conservando las cotas asociativas.
+- [ ] Prueba manual: verificar la posición y legibilidad de las anotaciones de cota en pantallas y escalas distintas.
 - [ ] Verificar distancias, radios, diámetros y ángulos con valores de referencia conocidos.
 - [ ] Verificar precisión decimal y redondeo sin alterar la geometría maestra.
 - [ ] Detectar cotas incompatibles/redundantes y geometría no calibrada.
@@ -55,6 +62,10 @@ Este documento separa las pruebas de compilación de la validación funcional en
 - [ ] Mover entidades con ratón, dedo y stylus y comprobar que el modelo conserva las medidas.
 - [ ] Cambiar el zoom durante la edición y verificar que no cambia ninguna dimensión física.
 - [ ] Editar X1/Y1/X2/Y2, centro y radio; comprobar medidas derivadas.
+- [ ] Crear cotas de longitud, ancho, alto y diámetro; editar su valor y comprobar que la geometría cambia exactamente.
+- [ ] Cambiar coordenadas de la entidad y comprobar que las cotas se actualizan automáticamente.
+- [ ] Eliminar una cota y comprobar que la geometría no cambia; borrar una entidad y comprobar que desaparecen sus cotas.
+- [ ] Comprobar snap mm activado/desactivado y líneas ortogonales/cuadrados con Shift.
 - [ ] Deshacer/rehacer dibujo, movimiento, edición numérica y borrado.
 - [ ] Cancelar un gesto de arrastre y verificar que la geometría vuelve al estado anterior.
 - [ ] Guardar en almacenamiento local, recargar la aplicación y comprobar que se recupera el proyecto v2.
@@ -71,4 +82,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores, incluidas las del editor físico v2, están pendientes de ejecución. GitHub Actions (ejecución 48264570328, commit 86d75d1) ha superado auditoría de dependencias, 76 pruebas unitarias, type-check y build. Las pruebas unitarias cubren el modelo físico, la calibración DXF, el esquema v2 y el planificador A4; no sustituyen las pruebas de interacción del nuevo editor. Las pruebas manuales y de integración del editor físico siguen pendientes. La validación física de impresoras sigue pendiente.
+Las pruebas manuales anteriores, incluidas las del editor físico v2, están pendientes de ejecución. GitHub Actions (ejecución 48274130672, commit 6d94f1e) superó auditoría de dependencias, 89 pruebas unitarias, type-check y build. Las nuevas pruebas de validación de cotas importadas y round-trip se incorporaron después y su CI está pendiente de confirmación. Las pruebas unitarias cubren el modelo físico, la calibración DXF, el esquema v2 y el planificador A4; no sustituyen las pruebas de interacción del nuevo editor. Las pruebas manuales y de integración del editor físico siguen pendientes. La validación física de impresoras sigue pendiente.
