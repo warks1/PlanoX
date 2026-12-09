@@ -8,7 +8,7 @@ import { addCadShape, deleteCadShape, moveCadShape, setCadCoordinate, type CadCo
 import { createPhysicalPlanoXProject, serializePlanoXProject } from './project-v2';
 import { snapWorldPoint } from './snap';
 import { constrainDrawingEnd } from './drawing-constraints';
-import { addCadDimension, cadDimensionLabel, setCadDimensionValue } from './dimensions';
+import { addCadDimension, cadDimensionLabel, getCadDimensionValue, setCadDimensionValue } from './dimensions';
 import type { CadDimensionKind } from './model';
 
 type Tool = 'select' | 'line' | 'rect' | 'circle';
@@ -280,7 +280,7 @@ export default function PhysicalCadEditor(props: Props) {
                 : <>Ancho: {Math.abs(selected.x2-selected.x1).toFixed(2)} mm · Alto: {Math.abs(selected.y2-selected.y1).toFixed(2)} mm</>}
           </div>
           {selected.type === 'circle' ? <div style={{display:'grid',gap:8,marginTop:10}}>
-            {(['cx','cy','radius'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="0.01" defaultValue={coordinateValue(selected,key).toFixed(2)} key={selected.id+'-'+key+'-'+coordinateValue(selected,key)} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
+            {(['cx','cy','radius'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="any" defaultValue={coordinateValue(selected,key)} key={selected.id+'-'+key+'-'+coordinateValue(selected,key)} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
           </div> : <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:10}}>
             {(['x1','y1','x2','y2'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="0.01" defaultValue={coordinateValue(selected,key).toFixed(2)} key={selected.id+'-'+key+'-'+coordinateValue(selected,key)} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
           </div>}
@@ -288,7 +288,7 @@ export default function PhysicalCadEditor(props: Props) {
             <b style={{fontSize:13}}>Cotas asociativas</b>
             <div style={{display:'grid',gap:8,marginTop:8}}>
               {(document.dimensions ?? []).filter(dimension => dimension.shapeId === selected.id).map(dimension => <label key={dimension.id} style={{fontSize:12}}>{({ 'line-length':'Longitud', 'rect-width':'Ancho', 'rect-height':'Alto', 'circle-diameter':'Diámetro' } as Record<CadDimensionKind,string>)[dimension.kind]} (mm)
-                <input type="number" min="0.001" step="0.01" defaultValue={Number(cadDimensionLabel(document,dimension).replace(' mm',''))} key={dimension.id+'-'+cadDimensionLabel(document,dimension)} onBlur={event => editDimension(dimension.id,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/>
+                <input type="number" min="0.001" step="any" defaultValue={getCadDimensionValue(document,dimension)} key={dimension.id+'-'+cadDimensionLabel(document,dimension)} onBlur={event => editDimension(dimension.id,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/>
               </label>)}
               {selected.type === 'line' && !(document.dimensions ?? []).some(d => d.shapeId === selected.id && d.kind === 'line-length') && <button onClick={() => addDimension('line-length')}>Añadir cota de longitud</button>}
               {selected.type === 'rect' && <>
