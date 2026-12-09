@@ -20,6 +20,15 @@ type Props = {
 
 const VIEW = { width: 800, height: 500 };
 
+function coordinateValue(shape: CadShape, coordinate: CadCoordinate): number {
+  if (shape.type === 'circle') {
+    if (coordinate === 'cx' || coordinate === 'cy' || coordinate === 'radius') return shape[coordinate];
+    throw new Error('Coordenada incompatible con círculo.');
+  }
+  if (coordinate === 'x1' || coordinate === 'y1' || coordinate === 'x2' || coordinate === 'y2') return shape[coordinate];
+  throw new Error('Coordenada incompatible con entidad lineal.');
+}
+
 export default function PhysicalCadEditor(props: Props) {
   const [document, setDocument] = useState(props.initialDocument);
   const [tool, setTool] = useState<Tool>('select');
@@ -32,7 +41,7 @@ export default function PhysicalCadEditor(props: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<{ id: number; startX: number; startY: number; original: CadDocument } | null>(null);
   const nextId = useRef(Math.max(0, ...props.initialDocument.shapes.map(shape => shape.id)) + 1);
-  const fitted = useMemo(() => fitCadDocumentToViewport(document, { ...VIEW, padding: 48 }), [document]);
+  const fitted = useMemo(() => fitCadDocumentToViewport(props.initialDocument, { ...VIEW, padding: 48 }), []);
   const transform = {
     scale: fitted.transform.scale * zoom,
     offsetX: VIEW.width / 2 + (fitted.transform.offsetX - VIEW.width / 2) * zoom,
@@ -226,7 +235,7 @@ export default function PhysicalCadEditor(props: Props) {
         {selected ? <div>
           <b>Entidad #{selected.id} · {selected.type}</b>
           {selected.type === 'circle' ? <div style={{display:'grid',gap:8,marginTop:10}}>
-            {(['cx','cy','radius'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="0.01" defaultValue={selected[key].toFixed(2)} key={selected.id+'-'+key+'-'+selected[key]} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
+            {(['cx','cy','radius'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="0.01" defaultValue={coordinateValue(selected,key).toFixed(2)} key={selected.id+'-'+key+'-'+selected[key]} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
           </div> : <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:10}}>
             {(['x1','y1','x2','y2'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="0.01" defaultValue={selected[key].toFixed(2)} key={selected.id+'-'+key+'-'+selected[key]} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
           </div>}
