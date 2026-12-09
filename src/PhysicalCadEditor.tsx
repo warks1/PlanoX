@@ -264,15 +264,50 @@ export default function PhysicalCadEditor(props: Props) {
           <defs><pattern id="physical-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#e8eef8" strokeWidth="1"/></pattern></defs>
           <rect width="800" height="500" fill="url(#physical-grid)"/>
           {document.shapes.map(renderShape)}
+          <defs>
+            <marker id="cad-dimension-arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+              <path d="M0 0L7 3.5L0 7Z" fill="#c05b13"/>
+            </marker>
+          </defs>
           {(document.dimensions ?? []).map(dimension => {
             const shape = document.shapes.find(item => item.id === dimension.shapeId);
             if (!shape || props.layers.find(layer => layer.id === shape.layerId)?.visible === false) return null;
-            let x = 0, y = 0;
-            if (shape.type === 'circle') { x = transform.offsetX + shape.cx * transform.scale; y = transform.offsetY - (shape.cy + shape.radius) * transform.scale - 10; }
-            else if (dimension.kind === 'line-length') { x = transform.offsetX + (shape.x1 + shape.x2) / 2 * transform.scale; y = transform.offsetY - (shape.y1 + shape.y2) / 2 * transform.scale - 10; }
-            else if (dimension.kind === 'rect-width') { x = transform.offsetX + (shape.x1 + shape.x2) / 2 * transform.scale; y = transform.offsetY - Math.max(shape.y1, shape.y2) * transform.scale - 10; }
-            else { x = transform.offsetX + Math.max(shape.x1, shape.x2) * transform.scale + 10; y = transform.offsetY - (shape.y1 + shape.y2) / 2 * transform.scale; }
-            return <text key={'dim-'+dimension.id} x={x} y={y} textAnchor="middle" fontSize={12} fontWeight={700} fill="#c05b13" stroke="#fff" strokeWidth={3} paintOrder="stroke" pointerEvents="none">{cadDimensionLabel(document, dimension)}</text>;
+            const sx = (x: number) => transform.offsetX + x * transform.scale;
+            const sy = (y: number) => transform.offsetY - y * transform.scale;
+            let x1 = 0, y1 = 0, x2 = 0, y2 = 0, tx = 0, ty = 0;
+            let extensions: React.ReactNode = null;
+            if (shape.type === 'circle') {
+              const cx = sx(shape.cx), cy = sy(shape.cy), radius = shape.radius * transform.scale;
+              x1 = cx - radius; x2 = cx + radius; y1 = y2 = cy;
+              tx = cx; ty = cy - radius - 12;
+              extensions = <line x1={cx} y1={cy - radius} x2={cx} y2={cy - radius - 8} stroke="#c05b13" strokeWidth={1} pointerEvents="none"/>;
+            } else if (dimension.kind === 'line-length') {
+              const ax = sx(shape.x1), ay = sy(shape.y1), bx = sx(shape.x2), by = sy(shape.y2);
+              const dx = bx - ax, dy = by - ay, length = Math.hypot(dx, dy);
+              if (length < 0.001) return null;
+              const nx = -dy / length, ny = dx / length, offset = 22;
+              x1 = ax + nx * offset; y1 = ay + ny * offset;
+              x2 = bx + nx * offset; y2 = by + ny * offset;
+              tx = (x1 + x2) / 2 + nx * 13; ty = (y1 + y2) / 2 + ny * 13;
+              extensions = <g stroke="#c05b13" strokeWidth={1} pointerEvents="none"><line x1={ax} y1={ay} x2={x1 + nx * 5} y2={y1 + ny * 5}/><line x1={bx} y1={by} x2={x2 + nx * 5} y2={y2 + ny * 5}/></g>;
+            } else if (dimension.kind === 'rect-width') {
+              const left = sx(Math.min(shape.x1, shape.x2)), right = sx(Math.max(shape.x1, shape.x2));
+              const top = sy(Math.max(shape.y1, shape.y2));
+              x1 = left; x2 = right; y1 = y2 = top - 22;
+              tx = (left + right) / 2; ty = top - 30;
+              extensions = <g stroke="#c05b13" strokeWidth={1} pointerEvents="none"><line x1={left} y1={top} x2={left} y2={y1 - 5}/><line x1={right} y1={top} x2={right} y2={y2 - 5}/></g>;
+            } else {
+              const top = sy(Math.max(shape.y1, shape.y2)), bottom = sy(Math.min(shape.y1, shape.y2));
+              const right = sx(Math.max(shape.x1, shape.x2));
+              x1 = x2 = right + 22; y1 = top; y2 = bottom;
+              tx = right + 34; ty = (top + bottom) / 2;
+              extensions = <g stroke="#c05b13" strokeWidth={1} pointerEvents="none"><line x1={right} y1={top} x2={x1 + 5} y2={top}/><line x1={right} y1={bottom} x2={x2 + 5} y2={bottom}/></g>;
+            }
+            return <g key={'dim-'+dimension.id} pointerEvents="none">
+              {extensions}
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#c05b13" strokeWidth={1.4} markerStart="url(#cad-dimension-arrow)" markerEnd="url(#cad-dimension-arrow)"/>
+              <text x={tx} y={ty} textAnchor="middle" dominantBaseline="middle" fontSize={12} fontWeight={700} fill="#a94c0d" stroke="#fff" strokeWidth={3} paintOrder="stroke">{cadDimensionLabel(document, dimension)}</text>
+            </g>;
           })}
           {draftShape}
         </svg>
