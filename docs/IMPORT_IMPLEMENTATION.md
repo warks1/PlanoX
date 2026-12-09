@@ -141,3 +141,6 @@ En la previsualización DXF se muestra ahora el factor de conversión de las uni
 
 
 La validación de archivos `.planox` comprueba versión, entidades, identificadores únicos, referencias a capas, capa activa, espesor y colores hexadecimales seguros antes de permitir la sustitución del proyecto abierto.
+
+
+Las propiedades de una entidad seleccionada permiten cambiarla de capa. El cambio se registra en el historial geométrico y queda reflejado en la exportación SVG por grupos.
