@@ -8,6 +8,8 @@ import { addCadShape, deleteCadShape, moveCadShape, setCadCoordinate, type CadCo
 import { createPhysicalPlanoXProject, serializePlanoXProject } from './project-v2';
 import { snapWorldPoint } from './snap';
 import { constrainDrawingEnd } from './drawing-constraints';
+import { addCadDimension, cadDimensionLabel, setCadDimensionValue } from './dimensions';
+import type { CadDimensionKind } from './model';
 
 type Tool = 'select' | 'line' | 'rect' | 'circle';
 type Props = {
@@ -176,6 +178,20 @@ export default function PhysicalCadEditor(props: Props) {
     catch (error) { window.alert(error instanceof Error ? error.message : 'Medida no válida.'); }
   }
 
+  function addDimension(kind: CadDimensionKind) {
+    if (selectedId === null) return;
+    try { commit(addCadDimension(document, selectedId, kind)); }
+    catch (error) { window.alert(error instanceof Error ? error.message : 'No se pudo crear la cota.'); }
+  }
+
+  function editDimension(dimensionId: number, value: string) {
+    if (value.trim() === '') return;
+    const number = Number(value);
+    if (!Number.isFinite(number)) return;
+    try { commit(setCadDimensionValue(document, dimensionId, number)); }
+    catch (error) { window.alert(error instanceof Error ? error.message : 'Medida no válida.'); }
+  }
+
   function saveFile() {
     const project = createPhysicalPlanoXProject(document, {
       layers: props.layers, activeLayerId, material: props.material, thickness: props.thickness,
@@ -234,6 +250,16 @@ export default function PhysicalCadEditor(props: Props) {
           <defs><pattern id="physical-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#e8eef8" strokeWidth="1"/></pattern></defs>
           <rect width="800" height="500" fill="url(#physical-grid)"/>
           {document.shapes.map(renderShape)}
+          {(document.dimensions ?? []).map(dimension => {
+            const shape = document.shapes.find(item => item.id === dimension.shapeId);
+            if (!shape || props.layers.find(layer => layer.id === shape.layerId)?.visible === false) return null;
+            let x = 0, y = 0;
+            if (shape.type === 'circle') { x = transform.offsetX + shape.cx * transform.scale; y = transform.offsetY - (shape.cy + shape.radius) * transform.scale - 10; }
+            else if (dimension.kind === 'line-length') { x = transform.offsetX + (shape.x1 + shape.x2) / 2 * transform.scale; y = transform.offsetY - (shape.y1 + shape.y2) / 2 * transform.scale - 10; }
+            else if (dimension.kind === 'rect-width') { x = transform.offsetX + (shape.x1 + shape.x2) / 2 * transform.scale; y = transform.offsetY - Math.max(shape.y1, shape.y2) * transform.scale - 10; }
+            else { x = transform.offsetX + Math.max(shape.x1, shape.x2) * transform.scale + 10; y = transform.offsetY - (shape.y1 + shape.y2) / 2 * transform.scale; }
+            return <text key={'dim-'+dimension.id} x={x} y={y} textAnchor="middle" fontSize={12} fontWeight={700} fill="#c05b13" stroke="#fff" strokeWidth={3} paintOrder="stroke" pointerEvents="none">{cadDimensionLabel(document, dimension)}</text>;
+          })}
           {draftShape}
         </svg>
         <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap',fontSize:12,color:'#60718a',paddingTop:8}}>
@@ -258,6 +284,21 @@ export default function PhysicalCadEditor(props: Props) {
           </div> : <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:10}}>
             {(['x1','y1','x2','y2'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="0.01" defaultValue={coordinateValue(selected,key).toFixed(2)} key={selected.id+'-'+key+'-'+coordinateValue(selected,key)} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
           </div>}
+          <div style={{marginTop:14,paddingTop:12,borderTop:'1px solid #e4ebf4'}}>
+            <b style={{fontSize:13}}>Cotas asociativas</b>
+            <div style={{display:'grid',gap:8,marginTop:8}}>
+              {(document.dimensions ?? []).filter(dimension => dimension.shapeId === selected.id).map(dimension => <label key={dimension.id} style={{fontSize:12}}>{({ 'line-length':'Longitud', 'rect-width':'Ancho', 'rect-height':'Alto', 'circle-diameter':'Diámetro' } as Record<CadDimensionKind,string>)[dimension.kind]} (mm)
+                <input type="number" min="0.001" step="0.01" defaultValue={Number(cadDimensionLabel(document,dimension).replace(' mm',''))} key={dimension.id+'-'+cadDimensionLabel(document,dimension)} onBlur={event => editDimension(dimension.id,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/>
+              </label>)}
+              {selected.type === 'line' && !(document.dimensions ?? []).some(d => d.shapeId === selected.id && d.kind === 'line-length') && <button onClick={() => addDimension('line-length')}>Añadir cota de longitud</button>}
+              {selected.type === 'rect' && <>
+                {!(document.dimensions ?? []).some(d => d.shapeId === selected.id && d.kind === 'rect-width') && <button onClick={() => addDimension('rect-width')}>Añadir cota de ancho</button>}
+                {!(document.dimensions ?? []).some(d => d.shapeId === selected.id && d.kind === 'rect-height') && <button onClick={() => addDimension('rect-height')}>Añadir cota de alto</button>}
+              </>}
+              {selected.type === 'circle' && !(document.dimensions ?? []).some(d => d.shapeId === selected.id && d.kind === 'circle-diameter') && <button onClick={() => addDimension('circle-diameter')}>Añadir cota de diámetro</button>}
+            </div>
+            <p style={{fontSize:11,color:'#60718a',lineHeight:1.4}}>Las cotas están vinculadas a esta entidad. Al editar su valor, la geometría se modifica; al cambiar la geometría, la cota se recalcula.</p>
+          </div>
           <button onClick={() => { try { commit(deleteCadShape(document, selected.id)); setSelectedId(null); } catch { /* Validación defensiva */ } }} style={{marginTop:12,width:'100%'}}>Eliminar entidad</button>
         </div> : <p style={{fontSize:13,color:'#60718a'}}>Selecciona una entidad para editar sus medidas.</p>}
         <hr style={{border:0,borderTop:'1px solid #e4ebf4',margin:'16px 0'}}/>
