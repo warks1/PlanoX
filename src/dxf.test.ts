@@ -61,9 +61,11 @@ describe('validación de entidades DXF', () => {
 });
 
 
+describe('casos DXF adicionales', () => {
   it('rechaza un radio nulo y valores de coordenadas vacíos', () => {
-    const zeroCircle = header + '0\\nCIRCLE\\n10\\n0\\n20\\n0\\n40\\n0\\n' + footer;
-    const blankLine = header + '0\\nLINE\\n10\\n\\n20\\n0\\n11\\n10\\n21\\n10\\n' + footer;
+    const zeroCircle = header + '0\nCIRCLE\n10\n0\n20\n0\n40\n0\n' + footer;
+    const blankLine = header + '0\nLINE\n10\n\n20\n0\n11\n10\n21\n10\n' + footer;
     expect(parseDxf(zeroCircle).primitives).toHaveLength(0);
     expect(parseDxf(blankLine).primitives).toHaveLength(0);
   });
+});
