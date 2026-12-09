@@ -144,3 +144,17 @@ La validación de archivos `.planox` comprueba versión, entidades, identificado
 
 
 Las propiedades de una entidad seleccionada permiten cambiarla de capa. El cambio se registra en el historial geométrico y queda reflejado en la exportación SVG por grupos.
+
+
+## Conversión física DXF aislada (no conectada a la interfaz)
+
+Se ha añadido `src/dxf-physical.ts` con `dxfToCadDocument`:
+
+- Convierte coordenadas de líneas y círculos directamente a milímetros usando el factor de `$INSUNITS`.
+- Admite todos los códigos de unidad que reconoce la función central `dxfInsUnitsToMillimeters`.
+- Genera entidades en el modelo físico `CadDocument`, con identificadores y capa asignada.
+- Rechaza códigos ausentes, cero o desconocidos. No estima ni inventa la escala.
+- Comprueba coordenadas y radios para evitar propagar valores no finitos o inválidos.
+- Dispone de pruebas unitarias para milímetros, pulgadas, unidades ausentes/desconocidas y datos inválidos.
+
+**Importante:** este conversor está aislado y probado en código, pero todavía no está conectado al flujo de importación de `App.tsx`. La interfaz sigue ajustando el DXF al lienzo en coordenadas visuales. No mezclar todavía las coordenadas físicas convertidas con las coordenadas de pantalla. La siguiente integración debe introducir una transformación explícita entre modelo en mm y vista SVG, y migrar el guardado del proyecto de forma versionada.
