@@ -238,6 +238,13 @@ export default function PhysicalCadEditor(props: Props) {
         <label style={{display:'block',fontSize:13,marginBottom:12}}>Capa activa<select value={activeLayerId} onChange={event => setActiveLayerId(event.target.value)} style={{display:'block',width:'100%',padding:8,marginTop:4}}>{props.layers.map(layer => <option key={layer.id} value={layer.id} disabled={layer.locked}>{layer.name}</option>)}</select></label>
         {selected ? <div>
           <b>Entidad #{selected.id} · {selected.type}</b>
+          <div style={{fontSize:12,color:'#52657f',marginTop:8}}>
+            {selected.type === 'circle'
+              ? <>Diámetro: {(selected.radius * 2).toFixed(2)} mm · Radio: {selected.radius.toFixed(2)} mm</>
+              : selected.type === 'line'
+                ? <>Longitud: {Math.hypot(selected.x2-selected.x1,selected.y2-selected.y1).toFixed(2)} mm</>
+                : <>Ancho: {Math.abs(selected.x2-selected.x1).toFixed(2)} mm · Alto: {Math.abs(selected.y2-selected.y1).toFixed(2)} mm</>}
+          </div>
           {selected.type === 'circle' ? <div style={{display:'grid',gap:8,marginTop:10}}>
             {(['cx','cy','radius'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="0.01" defaultValue={coordinateValue(selected,key).toFixed(2)} key={selected.id+'-'+key+'-'+coordinateValue(selected,key)} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
           </div> : <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:10}}>
