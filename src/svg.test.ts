@@ -13,9 +13,9 @@ describe('exportación SVG', () => {
       { id: 2, type: 'rect', x1: 10, y1: 20, x2: 30, y2: 50, layerId: 'cut' },
       { id: 3, type: 'circle', x1: 5, y1: 6, x2: 8, y2: 10, layerId: 'cut' },
     ], layers);
-    expect(svg).toContain('<line data-id="1" x1="1" y1="2" x2="3" y2="4 />');
-    expect(svg).toContain('<rect data-id="2" x="10" y="20" width="20" height="30 />');
-    expect(svg).toContain('<circle data-id="3" cx="5" cy="6" r="5 />');
+    expect(svg).toContain('<line data-id="1" x1="1" y1="2" x2="3" y2="4" />');
+    expect(svg).toContain('<rect data-id="2" x="10" y="20" width="20" height="30" />');
+    expect(svg).toContain('<circle data-id="3" cx="5" cy="6" r="5" />');
   });
 
   it('conserva capas, colores, visibilidad y estado bloqueado', () => {
