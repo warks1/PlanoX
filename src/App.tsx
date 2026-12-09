@@ -124,12 +124,26 @@ function App() {
   const [importName, setImportName] = useState('');
   const [importPreview, setImportPreview] = useState(false);
   const [pendingImportShapes, setPendingImportShapes] = useState<Shape[]>([]);
+  const [pendingProject, setPendingProject] = useState<PlanoXProject | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   async function handleImportFile(file?: File) {
     if (!file) return;
     setImportName(file.name);
+    setPendingProject(null);
     const ext = file.name.split('.').pop()?.toLowerCase();
+    if (ext === 'planox') {
+      try {
+        const parsed: unknown = JSON.parse(await file.text());
+        if (!isPlanoXProject(parsed)) throw new Error('El archivo PlanoX no tiene una estructura válida o pertenece a una versión incompatible.');
+        setPendingProject(parsed);
+        setImportMessage('Proyecto válido: ' + parsed.shapes.length + ' entidades y ' + parsed.layers.length + ' capas. Al abrirlo se sustituirá el documento actual.');
+      } catch (error) {
+        setImportMessage(error instanceof Error ? error.message : 'No se pudo leer el proyecto PlanoX.');
+      }
+      setImportPreview(true);
+      return;
+    }
     if (ext === 'dxf') {
       try {
         const parsed = parseDxf(await file.text());
