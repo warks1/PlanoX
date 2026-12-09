@@ -37,7 +37,7 @@ describe('conversión física DXF a milímetros', () => {
   });
 
   it('rechaza coordenadas y radios no válidos', () => {
-    expect(() => dxfToCadDocument(parsed(4, [{ type: 'line', x1: Number.NaN, y1: 0, x2: 1, y2: 1 }])).toThrow();
-    expect(() => dxfToCadDocument(parsed(4, [{ type: 'circle', x1: 0, y1: 0, x2: 0, y2: 0 }])).toThrow();
+    expect(() => dxfToCadDocument(parsed(4, [{ type: 'line', x1: Number.NaN, y1: 0, x2: 1, y2: 1 }]))).toThrow();
+    expect(() => dxfToCadDocument(parsed(4, [{ type: 'circle', x1: 0, y1: 0, x2: 0, y2: 0 }]))).toThrow();
   });
 });
