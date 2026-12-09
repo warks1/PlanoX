@@ -174,7 +174,10 @@ export default function PhysicalCadEditor(props: Props) {
     const project = createPhysicalPlanoXProject(document, {
       layers: props.layers, activeLayerId, material: props.material, thickness: props.thickness,
     });
-    const blob = new Blob([serializePlanoXProject(project)], { type: 'application/json;charset=utf-8' });
+    const serialized = serializePlanoXProject(project);
+    try { window.localStorage.setItem('planox-project-v2', serialized); }
+    catch { window.alert('El proyecto se exportará, pero no se pudo guardar en el almacenamiento local del navegador.'); }
+    const blob = new Blob([serialized], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = window.document.createElement('a');
     anchor.href = url; anchor.download = 'PlanoX-proyecto-fisico.planox'; anchor.click();
@@ -210,7 +213,7 @@ export default function PhysicalCadEditor(props: Props) {
     <header style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginBottom:16}}>
       <div style={{fontWeight:800,fontSize:22,marginRight:'auto'}}>Plano<span style={{color:'#1769d2'}}>X</span> <span style={{fontSize:13,fontWeight:500,color:'#16866a'}}>EDITOR FÍSICO · mm</span></div>
       <button onClick={undo} disabled={!undoItems.length}>Deshacer</button><button onClick={redo} disabled={!redoItems.length}>Rehacer</button>
-      <button onClick={saveFile}>Guardar .planox</button><button onClick={props.onExit}>Volver al editor anterior</button>
+      <button onClick={saveFile}>Guardar y exportar .planox</button><button onClick={props.onExit}>Volver al editor anterior</button>
     </header>
     <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) 280px',gap:16}}>
       <section style={{background:'#fff',border:'1px solid #dce5f0',borderRadius:14,padding:12,minWidth:0}}>
@@ -219,7 +222,7 @@ export default function PhysicalCadEditor(props: Props) {
           <span style={{marginLeft:'auto',fontVariantNumeric:'tabular-nums'}}>Zoom {Math.round(zoom*100)}%</span>
           <button onClick={() => setZoom(value => Math.max(.1, value/1.2))}>−</button><button onClick={() => setZoom(value => Math.min(20, value*1.2))}>+</button>
         </div>
-        <svg ref={svgRef} viewBox="0 0 800 500" style={{width:'100%',height:'min(65vh,620px)',minHeight:320,background:'#fbfdff',border:'1px solid #e4ebf4',touchAction:'none',borderRadius:8,cursor:tool==='select'?'move':'crosshair'}} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => {dragRef.current=null;setDraft(null);}}>
+        <svg ref={svgRef} viewBox="0 0 800 500" style={{width:'100%',height:'min(65vh,620px)',minHeight:320,background:'#fbfdff',border:'1px solid #e4ebf4',touchAction:'none',borderRadius:8,cursor:tool==='select'?'move':'crosshair'}} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { const drag=dragRef.current; dragRef.current=null; if (drag) { setDocument(drag.original); props.onDocumentChange(drag.original); } setDraft(null); }}>
           <defs><pattern id="physical-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#e8eef8" strokeWidth="1"/></pattern></defs>
           <rect width="800" height="500" fill="url(#physical-grid)"/>
           {document.shapes.map(renderShape)}
