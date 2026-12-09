@@ -71,4 +71,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores, incluidas las del editor físico v2, están pendientes de ejecución. La CI de la integración del editor debe finalizar antes de declarar esta entrega validada. Las pruebas unitarias previas cubrían el modelo físico, la calibración DXF, el esquema v2 y el planificador A4; no sustituyen las pruebas de interacción del nuevo editor. La validación física de impresoras sigue pendiente.
+Las pruebas manuales anteriores, incluidas las del editor físico v2, están pendientes de ejecución. GitHub Actions (ejecución 48264570328, commit 86d75d1) ha superado auditoría de dependencias, 76 pruebas unitarias, type-check y build. Las pruebas unitarias cubren el modelo físico, la calibración DXF, el esquema v2 y el planificador A4; no sustituyen las pruebas de interacción del nuevo editor. Las pruebas manuales y de integración del editor físico siguen pendientes. La validación física de impresoras sigue pendiente.
