@@ -12,6 +12,16 @@ import {
 type Tool = 'select' | 'line' | 'rect' | 'circle';
 type Shape = { id: number; type: Exclude<Tool, 'select'>; x1: number; y1: number; x2: number; y2: number; layerId: string };
 type DrawingLayer = { id: string; name: string; visible: boolean; locked: boolean; color: string };
+type PlanoXProject = { version: 1; shapes: Shape[]; layers: DrawingLayer[]; activeLayerId: string; material: string; thickness: string };
+
+function isPlanoXProject(value: unknown): value is PlanoXProject {
+  if (!value || typeof value !== 'object') return false;
+  const project = value as Partial<PlanoXProject>;
+  if (project.version !== 1 || !Array.isArray(project.shapes) || !Array.isArray(project.layers) || project.layers.length === 0) return false;
+  const validLayers = project.layers.every(layer => layer && typeof layer.id === 'string' && typeof layer.name === 'string' && typeof layer.visible === 'boolean' && typeof layer.locked === 'boolean' && typeof layer.color === 'string');
+  const validShapes = project.shapes.every(shape => shape && Number.isInteger(shape.id) && ['line','rect','circle'].includes(shape.type) && [shape.x1,shape.y1,shape.x2,shape.y2].every(Number.isFinite) && typeof shape.layerId === 'string');
+  return validLayers && validShapes && project.layers.some(layer => layer.id === project.activeLayerId);
+}
 
 const initialShapes: Shape[] = [
   { id: 1, type: 'rect', x1: 230, y1: 150, x2: 530, y2: 370, layerId: 'geometry' },
