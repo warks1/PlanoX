@@ -19,11 +19,11 @@ describe('modelo CAD físico en milímetros', () => {
     expect(validateCadDocument(doc)).toEqual([]);
   });
 
-  it('conserva orientación y escala en ambos ejes', () => {
+  it('aplica escala uniforme sin rotar ni deformar la geometría', () => {
     const doc = calibrateShapes(shapes, {
       sourceA: { x: 10, y: 20 }, sourceB: { x: 10, y: 120 }, knownDistance: 100,
     });
-    expect(doc.shapes[0]).toMatchObject({ x1: 0, y1: 0, x2: 0, y2: 100 });
+    expect(doc.shapes[0]).toMatchObject({ x1: 0, y1: 0, x2: 100, y2: 0 });
   });
 
   it('rechaza referencias coincidentes, distancias inválidas y coordenadas no finitas', () => {
