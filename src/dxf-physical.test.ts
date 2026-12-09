@@ -22,7 +22,8 @@ describe('conversión física DXF a milímetros', () => {
   it('convierte pulgadas a milímetros', () => {
     const doc = dxfToCadDocument(parsed(1));
     expect(doc.shapes[0]).toMatchObject({ x1: 25.4, y1: 50.8, x2: 279.4, y2: 50.8 });
-    expect(doc.shapes[1]).toMatchObject({ radius: 76.2 });
+    expect(doc.shapes[1].type).toBe('circle');
+    if (doc.shapes[1].type === 'circle') expect(doc.shapes[1].radius).toBeCloseTo(76.2, 10);
   });
 
   it('rechaza archivos sin unidad o con unidad desconocida', () => {
