@@ -27,21 +27,23 @@ Implementado inicialmente:
 - Guardado y recuperación local del proyecto en el navegador.
 - Exportación e importación de proyectos portátiles `.planox` con validación de estructura.
 - Núcleo geométrico físico en mm con calibración, validación y operaciones de edición inmutables.
-- Editor físico inicial para proyectos `.planox` v2 calibrados: dibujo, selección, movimiento, edición numérica, medidas derivadas, deshacer/rehacer y zoom independiente de la escala física.
+- Editor físico para proyectos `.planox` v2 calibrados: dibujo, selección, movimiento, edición numérica, medidas derivadas, deshacer/rehacer y zoom independiente de la escala física.
+- Snap geométrico configurable en milímetros y restricciones de líneas ortogonales/cuadrados con Shift.
+- Cotas asociativas para longitud de línea, ancho/alto de rectángulo y diámetro de círculo; las cotas se recalculan desde la geometría y permiten editar la dimensión objetivo para modificar la pieza.
 - Guardado local y exportación de proyectos físicos v2; recuperación del último proyecto físico guardado al iniciar.
 - Importación parcial de SVG básico y DXF ASCII.
 - Exportación SVG vectorial agrupada por capas.
 
 Pendiente:
-- Cotas asociativas, restricciones geométricas, snapping con rejilla física y selección múltiple.
-- Pruebas manuales del editor físico con cotas asociativas editables con ratón, pantallas táctiles y stylus.
+- Selección múltiple, cotas con tolerancias y restricciones geométricas avanzadas.
+- Pruebas manuales del editor físico con ratón, pantallas táctiles y stylus; validación visual de colocación y legibilidad de cotas.
 - Calibración gráfica DXF y comprobaciones dimensionales antes de fabricación.
 - Importación completa de SVG/DXF y formatos DWG, PDF y STEP.
 - Motor geométrico CAD, modelo 3D paramétrico y funciones reales de plegado/láser.
 - Exportación DXF de fabricación, PDF técnico, postprocesadores CNC y validación de máquina.
 
 ## Calidad y pruebas
-La auditoría de dependencias, la compilación y las pruebas unitarias se ejecutan en GitHub Actions. La última ejecución de código (48264570328) superó 76 pruebas, auditoría de dependencias, type-check y build. El editor legacy sigue utilizando coordenadas internas de lienzo; el editor físico v2 trabaja en mm solo cuando el proyecto está calibrado. Las pruebas manuales en navegador, táctil y stylus siguen pendientes.
+La auditoría de dependencias, la compilación y las pruebas unitarias se ejecutan en GitHub Actions. La CI verifica auditoría de dependencias, pruebas unitarias, type-check y build; el estado de la última ejecución debe consultarse en GitHub Actions. El editor legacy sigue utilizando coordenadas internas de lienzo; el editor físico v2 trabaja en mm solo cuando el proyecto está calibrado. Las pruebas manuales en navegador, táctil y stylus siguen pendientes.
 
 ## Arquitectura inicial
 El primer prototipo se construye como aplicación web con React, TypeScript y Vite. Esta base permite validar la experiencia en escritorio y móvil; más adelante se podrá empaquetar para escritorio y móvil y conectar un motor geométrico CAD y exportadores industriales.
