@@ -33,3 +33,14 @@ Los importadores SVG y DXF son primeras implementaciones, no importadores CAD co
 - Ajusta la geometría al espacio visible manteniendo proporciones; no aplica conversión fiable a milímetros ni calibra escala de fabricación.
 - Informa de tipos de entidad no soportados. No procesa DXF binario ni garantiza compatibilidad con todas las variantes/exportadores.
 - Antes de usar cualquier geometría en taller, comprobar cotas, escala, unidades, cierres y curvas en un CAD de referencia.
+
+
+## Primeras herramientas de edición geométrica
+
+- Selección individual de entidades desde el lienzo.
+- Movimiento de la entidad seleccionada arrastrando con ratón, dedo o stylus.
+- Resaltado visual de la selección.
+- Eliminación de la entidad seleccionada desde el panel de propiedades.
+- La selección y el movimiento operan sobre la geometría 2D interna, incluidas las entidades importadas que se hayan convertido.
+
+Pendiente: selección múltiple, edición numérica de coordenadas y dimensiones, ajuste a rejilla, capas reales, deshacer/rehacer y pruebas automatizadas. La interacción actual es un primer editor de geometría, no un CAD paramétrico ni un sistema de cotas asociativas.
