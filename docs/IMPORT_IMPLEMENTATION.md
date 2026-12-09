@@ -171,3 +171,16 @@ Se ha añadido `src/dxf-physical.ts` con `dxfToCadDocument`:
 - El usuario debe verificar la distancia de referencia y otras cotas del plano original.
 
 Este es un puente de datos para una futura interfaz de calibración; todavía no está conectado al diálogo de importación de `App.tsx`. El flujo visual actual de importación DXF no cambia.
+
+
+### Conversión DXF calibrada por dos puntos (módulo aislado)
+
+Se ha añadido `src/dxf-calibration.ts` con `calibrateDxfToMillimeters`:
+
+- Recibe dos puntos en coordenadas originales DXF y la distancia real conocida en mm.
+- Calcula una escala uniforme y genera un `CadDocument` calibrado en mm.
+- No depende de `$INSUNITS` cuando el usuario aporta una referencia física fiable.
+- Rechaza puntos coincidentes, distancias no positivas, valores no finitos y DXF sin geometría compatible.
+- Las pruebas verifican una línea de 100 unidades convertida a 250 mm y el escalado del radio de un círculo.
+
+El módulo está probado pero aún no está conectado al diálogo de importación ni al editor. No se debe confundir este conversor con una calibración visual interactiva ya disponible en la aplicación.
