@@ -236,7 +236,7 @@ export default function PhysicalCadEditor(props: Props) {
         {selected ? <div>
           <b>Entidad #{selected.id} · {selected.type}</b>
           {selected.type === 'circle' ? <div style={{display:'grid',gap:8,marginTop:10}}>
-            {(['cx','cy','radius'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="0.01" defaultValue={coordinateValue(selected,key).toFixed(2)} key={selected.id+'-'+key+'-'+selected[key]} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
+            {(['cx','cy','radius'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="0.01" defaultValue={coordinateValue(selected,key).toFixed(2)} key={selected.id+'-'+key+'-'+coordinateValue(selected,key)} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
           </div> : <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:10}}>
             {(['x1','y1','x2','y2'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="0.01" defaultValue={selected[key].toFixed(2)} key={selected.id+'-'+key+'-'+selected[key]} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
           </div>}
