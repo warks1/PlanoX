@@ -15,12 +15,13 @@
 - [x] Restricción horizontal/vertical de líneas con Shift y cuadrados con Shift en el editor físico.
 - [x] Snap geométrico configurable en mm para dibujo y arrastre; entrada numérica conserva precisión sin redondeo.
 - [x] Cotas asociativas en mm para longitud de línea, ancho/alto de rectángulo y diámetro de círculo; edición de la cota modifica la geometría y la medida se recalcula al cambiar la entidad.
+- [x] Representación gráfica inicial de cotas con líneas, auxiliares, flechas y etiquetas; pendiente normalización ISO completa, tolerancias y colocación manual.
 - [ ] Tolerancias dimensionales, restricciones combinadas y detección de contradicciones.
 - [ ] Comprobaciones dimensionales antes de guardar/exportar/imprimir; nunca usar píxeles como fuente de cotas.
 - [x] Capas básicas: crear, activar, ocultar, bloquear y asignar entidades.
 - [x] Deshacer/rehacer básico para cambios geométricos.
 - [x] Guardado local y archivo portátil .planox con validación.
-- [ ] Selección múltiple.
+- [x] Selección múltiple con Shift+clic y desplazamiento conjunto en mm; respeta entidades bloqueadas, capas e historial undo/redo.
 - [x] Edición numérica de coordenadas internas X1/Y1/X2/Y2 (unidades de lienzo).
 - [x] Núcleo geométrico inicial en mm con calibración uniforme y validación.
 - [x] Editor físico v2 inicial: dibujo, selección, movimiento y edición numérica en mm.
