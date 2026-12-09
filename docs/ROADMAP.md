@@ -14,7 +14,8 @@
 - [x] Zoom con botones y rueda del ratón, sin alterar coordenadas.
 - [x] Restricción horizontal/vertical de líneas con Shift y cuadrados con Shift en el editor físico.
 - [x] Snap geométrico configurable en mm para dibujo y arrastre; entrada numérica conserva precisión sin redondeo.
-- [ ] Cotas asociativas reales derivadas del modelo físico en mm, con entrada numérica, tolerancias y detección de contradicciones.
+- [x] Cotas asociativas en mm para longitud de línea, ancho/alto de rectángulo y diámetro de círculo; edición de la cota modifica la geometría y la medida se recalcula al cambiar la entidad.
+- [ ] Tolerancias dimensionales, restricciones combinadas y detección de contradicciones.
 - [ ] Comprobaciones dimensionales antes de guardar/exportar/imprimir; nunca usar píxeles como fuente de cotas.
 - [x] Capas básicas: crear, activar, ocultar, bloquear y asignar entidades.
 - [x] Deshacer/rehacer básico para cambios geométricos.
