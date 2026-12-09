@@ -122,3 +122,6 @@ Los controles +/− modifican el zoom visual alrededor del centro del área de d
 ## Ajuste opcional a rejilla
 
 El editor permite activar el ajuste de los puntos inicial y final de dibujo a la rejilla menor de 20 unidades internas. Se aplica a líneas, rectángulos y círculos; la selección y el movimiento libre no se fuerzan a la rejilla. Estas unidades siguen siendo unidades de lienzo, no milímetros.
+
+
+La conversión de puntero a coordenadas utiliza la matriz de transformación real del SVG cuando está disponible. Esto compensa las bandas de ajuste de aspecto y las dimensiones responsivas del lienzo, además del zoom aplicado al dibujo.
