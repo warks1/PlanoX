@@ -174,12 +174,16 @@ function App() {
   }
 
   function exportSvg() {
-    const elements = shapes.map(shape => {
-      if (shape.type === 'line') return `<line x1="${shape.x1}" y1="${shape.y1}" x2="${shape.x2}" y2="${shape.y2}" />`;
-      if (shape.type === 'rect') return `<rect x="${Math.min(shape.x1,shape.x2)}" y="${Math.min(shape.y1,shape.y2)}" width="${Math.abs(shape.x2-shape.x1)}" height="${Math.abs(shape.y2-shape.y1)}" />`;
-      return `<circle cx="${shape.x1}" cy="${shape.y1}" r="${Math.hypot(shape.x2-shape.x1,shape.y2-shape.y1)}" />`;
+    const escapeXml = (value: string) => value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const groups = layers.map(layer => {
+      const elements = shapes.filter(shape => shape.layerId === layer.id).map(shape => {
+        if (shape.type === 'line') return `<line x1="${shape.x1}" y1="${shape.y1}" x2="${shape.x2}" y2="${shape.y2}" />`;
+        if (shape.type === 'rect') return `<rect x="${Math.min(shape.x1,shape.x2)}" y="${Math.min(shape.y1,shape.y2)}" width="${Math.abs(shape.x2-shape.x1)}" height="${Math.abs(shape.y2-shape.y1)}" />`;
+        return `<circle cx="${shape.x1}" cy="${shape.y1}" r="${Math.hypot(shape.x2-shape.x1,shape.y2-shape.y1)}" />`;
+      }).join('\n    ');
+      return `<g id="${escapeXml(layer.id)}" data-layer-name="${escapeXml(layer.name)}" fill="none" stroke="${layer.color}" stroke-width="1" ${layer.visible ? '' : 'display="none"'} ${layer.locked ? 'data-locked="true"' : ''}>\n    ${elements}\n  </g>`;
     }).join('\n  ');
-    const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">\n  <g fill="none" stroke="#1458b8" stroke-width="1">${elements}\n  </g>\n</svg>`;
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">\n  <metadata>PlanoX export. Coordinates are canvas units, not calibrated physical dimensions.</metadata>\n  ${groups}\n</svg>`;
     const blob = new Blob([svg], {type:'image/svg+xml;charset=utf-8'});
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
