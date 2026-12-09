@@ -131,6 +131,7 @@ function App() {
     if (!file) return;
     setImportName(file.name);
     setPendingProject(null);
+    setPendingImportShapes([]);
     const ext = file.name.split('.').pop()?.toLowerCase();
     if (ext === 'planox') {
       try {
@@ -341,6 +342,7 @@ function App() {
     undoStack.current = [];
     redoStack.current = [];
     setPendingProject(null);
+    setImportOpen(false);
     setImportMessage('Proyecto abierto. Guarda los cambios en este navegador si quieres conservarlos.');
   }
 
