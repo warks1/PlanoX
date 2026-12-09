@@ -20,7 +20,9 @@
 - [ ] Selección múltiple.
 - [x] Edición numérica de coordenadas internas X1/Y1/X2/Y2 (unidades de lienzo).
 - [x] Núcleo geométrico inicial en mm con calibración uniforme y validación (aún no integrado en el editor).
-- [x] Conversión aislada de DXF a geometría física en mm cuando INSUNITS es conocido (no integrada en el editor).\n- [ ] Integrar el modelo en mm como fuente única del editor, guardado e importadores.
+- [x] Conversión aislada de DXF a geometría física en mm cuando INSUNITS es conocido (no integrada en el editor).
+- [x] Proyección física mm → lienzo con escala uniforme, inversión de Y y ajuste a área visible (módulo aislado).
+- [ ] Integrar el modelo en mm como fuente única del editor, guardado e importadores.
 - [x] Importación inicial parcial SVG básico y DXF ASCII con previsualización.
 - [ ] Completar importación SVG/DXF, curvas, bloques, transformaciones, unidades y preservación de capas originales.
 - Importar PDF vectorial como geometría cuando sea posible; PDF escaneado e imágenes como fondo calibrable.
