@@ -33,7 +33,7 @@ export function serializeSvg(shapes: SvgShape[], layers: SvgLayer[]): string {
     const elements = layerShapes.map(shape => {
       assertFiniteShape(shape);
       if (shape.type === 'line') {
-        return `<line data-id="${shape.id}" x1="${shape.x1}" y1="${shape.y1}" x2="${shape.x2}" y2="${shape.y2} />`;
+        return `<line data-id="${shape.id}" x1="${shape.x1}" y1="${shape.y1}" x2="${shape.x2}" y2="${shape.y2}" />`;
       }
       if (shape.type === 'rect') {
         return `<rect data-id="${shape.id}" x="${Math.min(shape.x1, shape.x2)}" y="${Math.min(shape.y1, shape.y2)}" width="${Math.abs(shape.x2 - shape.x1)}" height="${Math.abs(shape.y2 - shape.y1)}" />`;
