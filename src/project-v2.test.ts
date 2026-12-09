@@ -63,4 +63,18 @@ describe('esquema PlanoX v2', () => {
     expect(isPlanoXProjectV2({ ...migrated, layers: [...legacy.layers, legacy.layers[0]] })).toBe(false);
     expect(isPlanoXProjectV2({ ...migrated, thickness: '0' })).toBe(false);
   });
+
+  it('conserva las cotas asociativas al serializar y volver a abrir un proyecto físico', () => {
+    const calibrated = calibrateShapes(legacy.shapes, {
+      sourceA: { x: 0, y: 0 }, sourceB: { x: 100, y: 0 }, knownDistance: 250,
+    });
+    const document = addCadDimension(calibrated, 1, 'line-length');
+    const project = createPhysicalPlanoXProject(document, legacy);
+    const reopened = parsePlanoXProject(serializePlanoXProject(project));
+    expect(reopened.geometry.space).toBe('mm');
+    if (reopened.geometry.space === 'mm') {
+      expect(reopened.geometry.document.dimensions).toEqual([{ id: 1, shapeId: 1, kind: 'line-length', precision: 2 }]);
+    }
+  });
+
 });
