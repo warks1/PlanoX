@@ -37,4 +37,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores están pendientes de ejecución. Las pruebas unitarias geométricas y del parser se ejecutan en CI mediante Vitest (31 casos en la batería actual). La compilación de TypeScript/Vite se ha completado correctamente en GitHub Actions para el commit de código `64c0168`.
+Las pruebas manuales anteriores están pendientes de ejecución. Las pruebas unitarias geométricas y del parser se ejecutan en CI mediante Vitest (33 casos en la batería actual). La compilación de TypeScript/Vite se ha completado correctamente en GitHub Actions para el commit de código `64c0168`.
