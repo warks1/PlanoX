@@ -5,7 +5,8 @@ Este documento separa las pruebas de compilación de la validación funcional en
 ## Validación automática
 
 - [x] TypeScript y compilación Vite mediante GitHub Actions.
-- [ ] Pruebas unitarias del parser DXF y de las transformaciones geométricas.
+- [x] Pruebas unitarias de conversiones de unidades, transformaciones de vista, límites y calibración geométrica.
+- [ ] Pruebas unitarias del parser DXF y de la conversión geométrica de entidades.
 - [ ] Pruebas de regresión de importación/exportación.
 
 ## Pruebas manuales del editor 2D
@@ -35,4 +36,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores están pendientes de ejecución. La compilación de TypeScript/Vite se ha completado correctamente en GitHub Actions para el commit de código `64c0168`.
+Las pruebas manuales anteriores están pendientes de ejecución. Las pruebas unitarias geométricas se ejecutan en CI mediante Vitest. La compilación de TypeScript/Vite se ha completado correctamente en GitHub Actions para el commit de código `64c0168`.
