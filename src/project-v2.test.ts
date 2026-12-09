@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calibrateShapes } from './model';
-import { createPhysicalPlanoXProject, isPlanoXProjectV2, migratePlanoXProjectV1 } from './project-v2';
+import { createPhysicalPlanoXProject, isPlanoXProjectV2, migratePlanoXProjectV1, parsePlanoXProject, serializePlanoXProject } from './project-v2';
 import type { PlanoXProject } from './project';
 
 const legacy: PlanoXProject = {
@@ -42,6 +42,18 @@ describe('esquema PlanoX v2', () => {
     };
     expect(isPlanoXProjectV2(invalidCalibration)).toBe(false);
     expect(isPlanoXProjectV2(invalidLayer)).toBe(false);
+  });
+
+  it('lee archivos v1 y v2 devolviendo siempre el esquema v2', () => {
+    expect(parsePlanoXProject(JSON.stringify(legacy)).geometry.space).toBe('legacy-canvas');
+    const v2 = migratePlanoXProjectV1(legacy);
+    expect(parsePlanoXProject(serializePlanoXProject(v2))).toEqual(v2);
+  });
+
+  it('rechaza JSON inválido y proyectos que no cumplen el esquema', () => {
+    expect(() => parsePlanoXProject('{')).toThrow('JSON válido');
+    expect(() => parsePlanoXProject(JSON.stringify({ version: 99 }))).toThrow('estructura válida');
+    expect(() => serializePlanoXProject({ version: 2 } as never)).toThrow('inválido');
   });
 
   it('rechaza esquemas ambiguos, capas duplicadas y metadatos incorrectos', () => {
