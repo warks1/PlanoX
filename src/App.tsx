@@ -178,8 +178,8 @@ function App() {
       if (shape.type === 'line') return `<line x1="${shape.x1}" y1="${shape.y1}" x2="${shape.x2}" y2="${shape.y2}" />`;
       if (shape.type === 'rect') return `<rect x="${Math.min(shape.x1,shape.x2)}" y="${Math.min(shape.y1,shape.y2)}" width="${Math.abs(shape.x2-shape.x1)}" height="${Math.abs(shape.y2-shape.y1)}" />`;
       return `<circle cx="${shape.x1}" cy="${shape.y1}" r="${Math.hypot(shape.x2-shape.x1,shape.y2-shape.y1)}" />`;
-    }).join('\\n  ');
-    const svg = `<?xml version="1.0" encoding="UTF-8"?>\\n<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">\\n  <g fill="none" stroke="#1458b8" stroke-width="1">${elements}\\n  </g>\\n</svg>`;
+    }).join('\n  ');
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">\n  <g fill="none" stroke="#1458b8" stroke-width="1">${elements}\n  </g>\n</svg>`;
     const blob = new Blob([svg], {type:'image/svg+xml;charset=utf-8'});
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
