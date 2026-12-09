@@ -5,6 +5,7 @@
 - Selector de archivos desde el editor.
 - Lectura de SVG en el navegador.
 - Conversión inicial de elementos SVG básicos: `rect`, `line` y `circle`.
+- Lectura inicial de DXF ASCII en la sección `ENTITIES`: `LINE`, `CIRCLE`, `ARC` (aproximado por segmentos) y `LWPOLYLINE` (segmentos rectos).
 - Previsualización lógica de las entidades detectadas y confirmación explícita antes de incorporarlas al lienzo 2D.
 - Mensaje de resultado y advertencia para comprobar unidades, escala y dimensiones.
 - Los formatos no implementados se identifican sin alterar el documento actual.
@@ -12,7 +13,8 @@
 ## Pendiente
 
 - SVG: rutas (`path`), transformaciones, grupos, estilos, arcos, texto, cotas y capas.
-- DXF: lectura de entidades, capas, bloques, unidades y escala.
+- DXF: soporte binario, capas, bloques, SPLINE, ELLIPSE, HATCH, TEXT/MTEXT, DIMENSION, XREF y bulges de polilíneas.
+- DXF: conversión dimensional real y preservación de unidades/escala; el ajuste actual al lienzo es solo visual.
 - PDF vectorial y PDF escaneado.
 - DWG mediante SDK con licencia adecuada.
 - STEP/IGES para geometría 3D.
@@ -21,4 +23,13 @@
 
 ## Limitaciones importantes
 
-La conversión SVG actual es una primera prueba funcional con confirmación previa, no un importador CAD completo. Los atributos de transformación, viewBox complejo, unidades físicas y geometrías curvas no están resueltos todavía. No debe utilizarse como fuente directa de fabricación sin revisar y validar el plano.
+Los importadores SVG y DXF son primeras implementaciones, no importadores CAD completos. DXF solo admite archivos de texto ASCII y un subconjunto de entidades; los arcos se aproximan mediante segmentos rectos y los bulges se notifican pero no se convierten. El ajuste al lienzo no garantiza escala física ni unidades correctas. No debe utilizarse como fuente directa de fabricación sin revisar y validar el plano.
+
+
+## Detalle del primer lector DXF
+
+- Convierte `LINE`, `CIRCLE`, `ARC` y `LWPOLYLINE` a primitivas editables del lienzo.
+- Lee el código de unidades `$INSUNITS` cuando está presente y lo muestra como aviso informativo.
+- Ajusta la geometría al espacio visible manteniendo proporciones; no aplica conversión fiable a milímetros ni calibra escala de fabricación.
+- Informa de tipos de entidad no soportados. No procesa DXF binario ni garantiza compatibilidad con todas las variantes/exportadores.
+- Antes de usar cualquier geometría en taller, comprobar cotas, escala, unidades, cierres y curvas en un CAD de referencia.
