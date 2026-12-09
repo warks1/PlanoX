@@ -75,6 +75,41 @@ function App() {
       window.alert('No se pudo guardar en este navegador. Comprueba el espacio disponible o los permisos de almacenamiento.');
     }
   }
+  useEffect(() => {
+    function handleKeyboard(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (target && (['INPUT','TEXTAREA','SELECT'].includes(target.tagName) || target.isContentEditable)) return;
+      const key = event.key.toLowerCase();
+      const command = event.ctrlKey || event.metaKey;
+      if (command && key === 'z') {
+        event.preventDefault();
+        if (event.shiftKey) redo(); else undo();
+        return;
+      }
+      if (command && key === 'y') { event.preventDefault(); redo(); return; }
+      if ((event.key === 'Delete' || event.key === 'Backspace') && selectedId !== null) {
+        event.preventDefault();
+        recordHistory();
+        setShapes(items => items.filter(shape => shape.id !== selectedId));
+        setSelectedId(null);
+        return;
+      }
+      if (event.key === 'Escape') {
+        setSelectedId(null);
+        setDraft(null);
+        setDrawing(false);
+        dragRef.current = null;
+        return;
+      }
+      if (key === 'v') setTool('select');
+      if (key === 'l') setTool('line');
+      if (key === 'r') setTool('rect');
+      if (key === 'c') setTool('circle');
+    }
+    window.addEventListener('keydown', handleKeyboard);
+    return () => window.removeEventListener('keydown', handleKeyboard);
+  }, [selectedId, shapes, layers, activeLayerId, material, thickness]);
+
   const [importOpen, setImportOpen] = useState(false);
   const [importMessage, setImportMessage] = useState('');
   const [importName, setImportName] = useState('');
