@@ -1,0 +1,241 @@
+import { useMemo, useRef, useState } from 'react';
+import type React from 'react';
+import type { CadDocument, CadShape } from './model';
+import type { ProjectLayer } from './project';
+import { fitCadDocumentToViewport } from './model-viewport';
+import { screenToWorld } from './geometry';
+import { addCadShape, deleteCadShape, moveCadShape, setCadCoordinate, type CadCoordinate } from './model-edit';
+import { createPhysicalPlanoXProject, serializePlanoXProject } from './project-v2';
+
+type Tool = 'select' | 'line' | 'rect' | 'circle';
+type Props = {
+  initialDocument: CadDocument;
+  layers: ProjectLayer[];
+  initialActiveLayerId: string;
+  material: string;
+  thickness: string;
+  onExit: () => void;
+  onDocumentChange: (document: CadDocument) => void;
+};
+
+const VIEW = { width: 800, height: 500 };
+
+export default function PhysicalCadEditor(props: Props) {
+  const [document, setDocument] = useState(props.initialDocument);
+  const [tool, setTool] = useState<Tool>('select');
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [activeLayerId, setActiveLayerId] = useState(props.initialActiveLayerId);
+  const [zoom, setZoom] = useState(1);
+  const [draft, setDraft] = useState<{ startX: number; startY: number; endX: number; endY: number } | null>(null);
+  const [undoItems, setUndoItems] = useState<CadDocument[]>([]);
+  const [redoItems, setRedoItems] = useState<CadDocument[]>([]);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const dragRef = useRef<{ id: number; startX: number; startY: number; original: CadDocument } | null>(null);
+  const nextId = useRef(Math.max(0, ...props.initialDocument.shapes.map(shape => shape.id)) + 1);
+  const fitted = useMemo(() => fitCadDocumentToViewport(document, { ...VIEW, padding: 48 }), [document]);
+  const transform = {
+    scale: fitted.transform.scale * zoom,
+    offsetX: VIEW.width / 2 + (fitted.transform.offsetX - VIEW.width / 2) * zoom,
+    offsetY: VIEW.height / 2 + (fitted.transform.offsetY - VIEW.height / 2) * zoom,
+  };
+
+  function commit(next: CadDocument) {
+    setUndoItems(items => [...items.slice(-99), document]);
+    setRedoItems([]);
+    setDocument(next);
+    props.onDocumentChange(next);
+  }
+
+  function undo() {
+    const previous = undoItems[undoItems.length - 1];
+    if (!previous) return;
+    setRedoItems(items => [...items, document]);
+    setUndoItems(items => items.slice(0, -1));
+    setDocument(previous);
+    props.onDocumentChange(previous);
+    setSelectedId(null);
+  }
+
+  function redo() {
+    const next = redoItems[redoItems.length - 1];
+    if (!next) return;
+    setUndoItems(items => [...items, document]);
+    setRedoItems(items => items.slice(0, -1));
+    setDocument(next);
+    props.onDocumentChange(next);
+    setSelectedId(null);
+  }
+
+  function worldPoint(event: React.PointerEvent<SVGSVGElement>) {
+    const svg = event.currentTarget;
+    const matrix = svg.getScreenCTM();
+    let x: number, y: number;
+    if (matrix) {
+      const point = svg.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      const local = point.matrixTransform(matrix.inverse());
+      x = local.x; y = local.y;
+    } else {
+      const rect = svg.getBoundingClientRect();
+      x = (event.clientX - rect.left) * VIEW.width / rect.width;
+      y = (event.clientY - rect.top) * VIEW.height / rect.height;
+    }
+    return screenToWorld({ x, y }, transform);
+  }
+
+  function onPointerDown(event: React.PointerEvent<SVGSVGElement>) {
+    const point = worldPoint(event);
+    if (tool === 'select') {
+      const node = (event.target as SVGElement).closest('[data-cad-id]');
+      const id = node ? Number(node.getAttribute('data-cad-id')) : null;
+      setSelectedId(id);
+      if (id === null) return;
+      const shape = document.shapes.find(item => item.id === id);
+      if (!shape) return;
+      const layer = props.layers.find(item => item.id === shape.layerId);
+      if (layer?.locked) return;
+      dragRef.current = { id, startX: point.x, startY: point.y, original: document };
+      event.currentTarget.setPointerCapture(event.pointerId);
+      return;
+    }
+    if (props.layers.find(layer => layer.id === activeLayerId)?.locked) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDraft({ startX: point.x, startY: point.y, endX: point.x, endY: point.y });
+  }
+
+  function onPointerMove(event: React.PointerEvent<SVGSVGElement>) {
+    const drag = dragRef.current;
+    if (drag) {
+      const point = worldPoint(event);
+      try {
+        const next = moveCadShape(drag.original, drag.id, point.x - drag.startX, point.y - drag.startY);
+        setDocument(next);
+        props.onDocumentChange(next);
+      } catch { /* No se aplica una transformación fuera del rango válido. */ }
+      return;
+    }
+    if (draft) {
+      const point = worldPoint(event);
+      setDraft(current => current ? { ...current, endX: point.x, endY: point.y } : null);
+    }
+  }
+
+  function onPointerUp(event: React.PointerEvent<SVGSVGElement>) {
+    if (dragRef.current) {
+      const drag = dragRef.current;
+      dragRef.current = null;
+      if (document !== drag.original) {
+        setUndoItems(items => [...items.slice(-99), drag.original]);
+        setRedoItems([]);
+      }
+      return;
+    }
+    if (!draft) return;
+    const point = worldPoint(event);
+    const end = { x: point.x, y: point.y };
+    const dx = end.x - draft.startX, dy = end.y - draft.startY;
+    try {
+      let shape: CadShape;
+      if (tool === 'circle') {
+        const radius = Math.hypot(dx, dy);
+        if (radius < 0.01) { setDraft(null); return; }
+        shape = { id: nextId.current++, type: 'circle', cx: draft.startX, cy: draft.startY, radius, layerId: activeLayerId };
+      } else {
+        if (Math.hypot(dx, dy) < 0.01 || (tool === 'rect' && (Math.abs(dx) < 0.01 || Math.abs(dy) < 0.01))) { setDraft(null); return; }
+        shape = { id: nextId.current++, type: tool, x1: draft.startX, y1: draft.startY, x2: end.x, y2: end.y, layerId: activeLayerId };
+      }
+      commit(addCadShape(document, shape));
+      setSelectedId(shape.id);
+    } catch { /* El validador del modelo impide introducir geometría inválida. */ }
+    setDraft(null);
+  }
+
+  function editCoordinate(coordinate: CadCoordinate, value: string) {
+    if (selectedId === null || value.trim() === '') return;
+    const number = Number(value);
+    if (!Number.isFinite(number)) return;
+    try { commit(setCadCoordinate(document, selectedId, coordinate, number)); }
+    catch (error) { window.alert(error instanceof Error ? error.message : 'Medida no válida.'); }
+  }
+
+  function saveFile() {
+    const project = createPhysicalPlanoXProject(document, {
+      layers: props.layers, activeLayerId, material: props.material, thickness: props.thickness,
+    });
+    const blob = new Blob([serializePlanoXProject(project)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = window.document.createElement('a');
+    anchor.href = url; anchor.download = 'PlanoX-proyecto-fisico.planox'; anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function renderShape(shape: CadShape) {
+    const layer = props.layers.find(item => item.id === shape.layerId);
+    if (layer?.visible === false) return null;
+    const selected = selectedId === shape.id;
+    const stroke = selected ? '#e28a19' : layer?.color || '#1458b8';
+    const common = { stroke, strokeWidth: selected ? 3.5 : 2.2, fill: 'none' as const, vectorEffect: 'non-scaling-stroke' as const, 'data-cad-id': shape.id };
+    const hit = { stroke: 'transparent', strokeWidth: 42 / zoom, fill: 'none' as const, pointerEvents: 'stroke' as const, 'data-cad-id': shape.id };
+    if (shape.type === 'circle') {
+      const x = transform.offsetX + shape.cx * transform.scale;
+      const y = transform.offsetY - shape.cy * transform.scale;
+      return <g key={shape.id}><circle cx={x} cy={y} r={shape.radius * transform.scale} {...common}/><circle cx={x} cy={y} r={shape.radius * transform.scale} {...hit}/></g>;
+    }
+    const x1 = transform.offsetX + shape.x1 * transform.scale;
+    const y1 = transform.offsetY - shape.y1 * transform.scale;
+    const x2 = transform.offsetX + shape.x2 * transform.scale;
+    const y2 = transform.offsetY - shape.y2 * transform.scale;
+    if (shape.type === 'line') return <g key={shape.id}><line x1={x1} y1={y1} x2={x2} y2={y2} {...common}/><line x1={x1} y1={y1} x2={x2} y2={y2} {...hit}/></g>;
+    return <g key={shape.id}><rect x={Math.min(x1,x2)} y={Math.min(y1,y2)} width={Math.abs(x2-x1)} height={Math.abs(y2-y1)} {...common}/><rect x={Math.min(x1,x2)} y={Math.min(y1,y2)} width={Math.abs(x2-x1)} height={Math.abs(y2-y1)} {...hit}/></g>;
+  }
+
+  const selected = document.shapes.find(shape => shape.id === selectedId);
+  const draftShape = draft ? (tool === 'circle'
+    ? <circle cx={transform.offsetX + draft.startX * transform.scale} cy={transform.offsetY - draft.startY * transform.scale} r={Math.hypot(draft.endX-draft.startX,draft.endY-draft.startY) * transform.scale} fill="none" stroke="#1d70ed" strokeDasharray="5 4"/>
+    : <line x1={transform.offsetX + draft.startX * transform.scale} y1={transform.offsetY - draft.startY * transform.scale} x2={transform.offsetX + draft.endX * transform.scale} y2={transform.offsetY - draft.endY * transform.scale} stroke="#1d70ed" strokeDasharray="5 4"/>) : null;
+
+  return <main style={{minHeight:'100vh',background:'#f4f7fb',color:'#18253a',padding:20,fontFamily:'Inter,system-ui,sans-serif'}}>
+    <header style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',marginBottom:16}}>
+      <div style={{fontWeight:800,fontSize:22,marginRight:'auto'}}>Plano<span style={{color:'#1769d2'}}>X</span> <span style={{fontSize:13,fontWeight:500,color:'#16866a'}}>EDITOR FÍSICO · mm</span></div>
+      <button onClick={undo} disabled={!undoItems.length}>Deshacer</button><button onClick={redo} disabled={!redoItems.length}>Rehacer</button>
+      <button onClick={saveFile}>Guardar .planox</button><button onClick={props.onExit}>Volver al editor anterior</button>
+    </header>
+    <div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) 280px',gap:16}}>
+      <section style={{background:'#fff',border:'1px solid #dce5f0',borderRadius:14,padding:12,minWidth:0}}>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:10}}>
+          {(['select','line','rect','circle'] as Tool[]).map(item => <button key={item} onClick={() => setTool(item)} aria-pressed={tool===item} style={{padding:'8px 12px',borderRadius:8,border:'1px solid #cbd7e6',background:tool===item?'#e7f0ff':'#fff'}}>{({select:'Seleccionar',line:'Línea',rect:'Rectángulo',circle:'Círculo'} as Record<Tool,string>)[item]}</button>)}
+          <span style={{marginLeft:'auto',fontVariantNumeric:'tabular-nums'}}>Zoom {Math.round(zoom*100)}%</span>
+          <button onClick={() => setZoom(value => Math.max(.1, value/1.2))}>−</button><button onClick={() => setZoom(value => Math.min(20, value*1.2))}>+</button>
+        </div>
+        <svg ref={svgRef} viewBox="0 0 800 500" style={{width:'100%',height:'min(65vh,620px)',minHeight:320,background:'#fbfdff',border:'1px solid #e4ebf4',touchAction:'none',borderRadius:8,cursor:tool==='select'?'move':'crosshair'}} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => {dragRef.current=null;setDraft(null);}}>
+          <defs><pattern id="physical-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#e8eef8" strokeWidth="1"/></pattern></defs>
+          <rect width="800" height="500" fill="url(#physical-grid)"/>
+          {document.shapes.map(renderShape)}
+          {draftShape}
+        </svg>
+        <div style={{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap',fontSize:12,color:'#60718a',paddingTop:8}}>
+          <span>{document.shapes.length} entidades · Documento calibrado</span><span>Modelo maestro en milímetros · zoom solo visual</span>
+        </div>
+      </section>
+      <aside style={{background:'#fff',border:'1px solid #dce5f0',borderRadius:14,padding:16}}>
+        <h3 style={{marginTop:0}}>Propiedades físicas</h3>
+        <p style={{fontSize:13,color:'#60718a'}}>Todas las coordenadas y radios están expresados en mm.</p>
+        <label style={{display:'block',fontSize:13,marginBottom:12}}>Capa activa<select value={activeLayerId} onChange={event => setActiveLayerId(event.target.value)} style={{display:'block',width:'100%',padding:8,marginTop:4}}>{props.layers.map(layer => <option key={layer.id} value={layer.id} disabled={layer.locked}>{layer.name}</option>)}</select></label>
+        {selected ? <div>
+          <b>Entidad #{selected.id} · {selected.type}</b>
+          {selected.type === 'circle' ? <div style={{display:'grid',gap:8,marginTop:10}}>
+            {(['cx','cy','radius'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="0.01" defaultValue={selected[key].toFixed(2)} key={selected.id+'-'+key+'-'+selected[key]} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
+          </div> : <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:10}}>
+            {(['x1','y1','x2','y2'] as CadCoordinate[]).map(key => <label key={key} style={{fontSize:12}}>{key.toUpperCase()} (mm)<input type="number" step="0.01" defaultValue={selected[key].toFixed(2)} key={selected.id+'-'+key+'-'+selected[key]} onBlur={event => editCoordinate(key,event.target.value)} style={{display:'block',width:'100%',padding:7,boxSizing:'border-box'}}/></label>)}
+          </div>}
+          <button onClick={() => { try { commit(deleteCadShape(document, selected.id)); setSelectedId(null); } catch { /* Validación defensiva */ } }} style={{marginTop:12,width:'100%'}}>Eliminar entidad</button>
+        </div> : <p style={{fontSize:13,color:'#60718a'}}>Selecciona una entidad para editar sus medidas.</p>}
+        <hr style={{border:0,borderTop:'1px solid #e4ebf4',margin:'16px 0'}}/>
+        <div style={{fontSize:13}}><b>Material:</b> {props.material}<br/><b>Espesor:</b> {props.thickness} mm</div>
+        <p style={{fontSize:11,color:'#8a5a16',lineHeight:1.5}}>Comprueba cotas, calibración y tolerancias antes de usar cualquier archivo en fabricación. Este editor aún no genera código CNC.</p>
+      </aside>
+    </div>
+  </main>;
+}
