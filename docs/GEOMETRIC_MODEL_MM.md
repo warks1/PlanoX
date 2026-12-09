@@ -16,16 +16,28 @@ El modelo de fabricación debe utilizar milímetros como unidad canónica. El zo
 - `validateCadDocument` comprueba calibración, IDs, coordenadas y radios.
 - `cadShapeToProjectShape` permite una conversión de compatibilidad hacia la representación visual antigua.
 
+## Transformación física → lienzo
+
+`src/model-viewport.ts` añade una proyección independiente del editor:
+
+- Calcula límites físicos, ajusta el documento al área disponible con escala uniforme y centra la geometría.
+- Convierte coordenadas del mundo (Y positivo hacia arriba) a SVG (Y positivo hacia abajo).
+- Escala los radios con el mismo factor que las coordenadas.
+- No modifica el documento CAD en mm y valida dimensiones/márgenes del lienzo.
+- Incluye tratamiento de documentos vacíos y geometría puntual para evitar divisiones por cero.
+
+Esta capa es un puente probado entre modelo y representación, pero todavía no está conectada al estado React de `App.tsx`. Las entidades que el editor crea y modifica siguen usando coordenadas internas del lienzo.
+
 ## Límites actuales
 
-Este módulo todavía no está conectado al estado del editor ni al importador DXF/SVG. No cambia el comportamiento de la interfaz, el guardado .planox ni la exportación SVG existentes. Tampoco resuelve automáticamente rotación, sesgo, perspectiva, unidades ausentes o geometría deformada.
+El modelo todavía no es la fuente única del estado del editor ni está integrado en el guardado .planox. La importación DXF sigue creando geometría visual ajustada al lienzo; el conversor DXF físico es un módulo aislado. La importación SVG tampoco aplica unidades físicas. La transformación de vista no calibra por sí sola dibujos con escala desconocida.
 
 La calibración actual es una transformación uniforme de escala y traslación. Es adecuada como primer paso para dibujos planos cuya relación de aspecto ya sea correcta. No debe utilizarse para corregir escaneos inclinados o deformados.
 
 ## Siguiente integración obligatoria
 
-1. Añadir estado de calibración al documento y persistirlo en un nuevo esquema versionado.
-2. Mantener el modelo en mm como fuente única; derivar las coordenadas SVG de pantalla mediante una transformación de vista.
+1. Mantener el modelo en mm como fuente única; derivar las coordenadas SVG de pantalla mediante la transformación de vista.
+2. Persistir geometría física y estado de calibración en un esquema .planox versionado, manteniendo migración de proyectos anteriores.
 3. Importar DXF aplicando INSUNITS cuando sea válido y manteniendo el documento sin calibrar cuando falte la unidad.
 4. Añadir calibración interactiva mediante dos puntos seleccionados y una distancia introducida por el usuario.
 5. Mostrar dimensiones físicas y tolerancias; comprobar con archivos de referencia conocidos.
