@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addCadDimension, cadDimensionLabel, getCadDimensionValue, setCadDimensionValue } from './dimensions';
+import { addCadDimension, cadDimensionLabel, deleteCadDimension, getCadDimensionValue, setCadDimensionValue } from './dimensions';
 import { deleteCadShape } from './model-edit';
 import type { CadDocument } from './model';
 
