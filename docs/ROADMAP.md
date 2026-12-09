@@ -55,10 +55,11 @@
 - Vistas ortogonales, isométrica, sección y detalle.
 - Cotas generales, de fabricación y de plegado.
 - Cajetín, revisiones, formatos A4/A3/A2 y escalas.
-- [ ] Impresión de plantilla A4 a escala 1:1 cuando la pieza completa quepa en el área imprimible real.
-- [ ] Previsualización de impresión con márgenes, orientación, escala 100 %, aviso contra «ajustar a página» y regla de comprobación de 100 mm.
-- [ ] Bloquear la impresión 1:1 cuando no haya calibración física fiable o la pieza exceda el área imprimible; no reducirla silenciosamente.
-- [ ] PDF imprimible y plantillas por cliente.
+- [x] Planificador geométrico de páginas A4 a escala 1:1 con orientación, márgenes, solape y mosaico; pendiente de conectarlo al PDF/impresión.
+- [ ] Generar páginas PDF 1:1 desde las ventanas físicas del planificador, con marcas de unión, identificación y regla de comprobación.
+- [ ] Previsualización de impresión con márgenes, orientación, escala 100 % y aviso contra «ajustar a página».
+- [ ] Bloquear impresión 1:1 si no hay calibración física fiable; no aplicar reducción automática.
+- [ ] Validar PDF exportado y medir regla de control impresa en distintas impresoras/controladores.
 
 ## Etapa 5 — Multiplataforma y producción
 - PWA instalable para validación móvil.
