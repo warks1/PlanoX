@@ -24,6 +24,8 @@ Implementado inicialmente:
 - Capas básicas con crear, activar, ocultar y bloquear.
 - Edición de coordenadas internas del lienzo.
 - Deshacer/rehacer básico para cambios geométricos.
+- Guardado y recuperación local del proyecto en el navegador.
+- Primer módulo geométrico aislado con conversión de unidades, transformación mundo/pantalla y calibración (todavía no conectado al lienzo).
 - Importación parcial de SVG básico y DXF ASCII.
 - Exportación SVG vectorial agrupada por capas.
 
@@ -32,6 +34,9 @@ Pendiente:
 - Importación completa de SVG/DXF y formatos DWG, PDF y STEP.
 - Motor geométrico CAD, modelo 3D paramétrico y funciones reales de plegado/láser.
 - Exportación DXF de fabricación, PDF técnico, postprocesadores CNC y validación de máquina.
+
+## Calidad y pruebas
+La compilación y las pruebas unitarias se ejecutan en GitHub Actions. Las pruebas actuales cubren conversiones de unidades, transformaciones geométricas básicas y lectura inicial de entidades DXF ASCII. Las pruebas manuales en navegador, táctil y stylus siguen pendientes.
 
 Las coordenadas actuales son unidades internas del lienzo y no deben considerarse medidas físicas.
 
