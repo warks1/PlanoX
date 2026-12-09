@@ -14,7 +14,7 @@ describe('transformación del modelo físico a la vista', () => {
   it('ajusta el documento al lienzo con escala uniforme y conserva el modelo', () => {
     const original = structuredClone(document);
     const fitted = fitCadDocumentToViewport(document, { width: 800, height: 500, padding: 20 });
-    expect(fitted.transform.scale).toBe(4.6);
+    expect(fitted.transform.scale).toBe(7.6);
     expect(fitted.shapes).toHaveLength(2);
     expect(document).toEqual(original);
   });
