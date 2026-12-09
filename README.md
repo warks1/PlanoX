@@ -36,7 +36,7 @@ Pendiente:
 - Exportación DXF de fabricación, PDF técnico, postprocesadores CNC y validación de máquina.
 
 ## Calidad y pruebas
-La compilación y las pruebas unitarias se ejecutan en GitHub Actions. Las pruebas actuales cubren conversiones de unidades, transformaciones geométricas básicas y lectura inicial de entidades DXF ASCII. Las pruebas manuales en navegador, táctil y stylus siguen pendientes.
+La auditoría de dependencias, la compilación y las pruebas unitarias se ejecutan en GitHub Actions. Las pruebas actuales cubren conversiones de unidades, transformaciones geométricas básicas y lectura inicial de entidades DXF ASCII. Las pruebas manuales en navegador, táctil y stylus siguen pendientes.
 
 Las coordenadas actuales son unidades internas del lienzo y no deben considerarse medidas físicas.
 
