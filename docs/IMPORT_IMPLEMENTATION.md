@@ -64,3 +64,8 @@ Limitaciones pendientes: renombrar y borrar capas, mover entidades entre capas, 
 - Agrupa las entidades por capa, conserva el nombre, color y visibilidad de cada capa.
 - Incluye metadatos que advierten que las coordenadas exportadas son unidades del lienzo 800 × 500, no dimensiones físicas calibradas.
 - No es todavía un DXF de fabricación ni un archivo CNC. Antes de usar cualquier geometría en taller hay que establecer escala/unidades reales y validar contornos.
+
+
+## Precisión y cotas: estado real
+
+Las cifras de coordenadas editables en el panel son coordenadas del lienzo SVG, no milímetros. Se han retirado las cotas de ejemplo que parecían medidas reales y los controles de unidad/longitud que todavía no tenían efecto geométrico. Las cotas asociativas, la calibración física, el sistema mm/in y las restricciones geométricas siguen pendientes. No utilizar el prototipo para liberar planos de fabricación.
