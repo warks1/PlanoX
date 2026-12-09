@@ -23,6 +23,7 @@
 - [x] Conversión aislada de DXF a geometría física en mm cuando INSUNITS es conocido (no integrada en el editor).
 - [x] Proyección física mm → lienzo con escala uniforme, inversión de Y y ajuste a área visible (módulo aislado).
 - [x] Esquema nativo v2 con espacio geométrico explícito y migración segura v1 → legacy-canvas (módulo aislado).
+- [x] Extracción de coordenadas DXF originales para calibración manual cuando INSUNITS falta (módulo aislado).
 - [ ] Integrar el esquema v2 y el modelo en mm como fuente única del editor, guardado e importadores.
 - [x] Importación inicial parcial SVG básico y DXF ASCII con previsualización.
 - [ ] Completar importación SVG/DXF, curvas, bloques, transformaciones, unidades y preservación de capas originales.
