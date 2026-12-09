@@ -36,8 +36,8 @@ function App() {
   const [material, setMaterial] = useState('Acero S235');
   const [show3d, setShow3d] = useState(true);
   const [saved, setSaved] = useState(false);
-  const loadedProject = useRef(false);
-  const skipFirstDirtyCheck = useRef(true);
+  const [projectReady, setProjectReady] = useState(false);
+  const projectJustLoaded = useRef(true);
   useEffect(() => {
     try {
       const raw = localStorage.getItem('planox-project-v1');
@@ -58,12 +58,13 @@ function App() {
         }
       }
     } catch { /* Si el almacenamiento está dañado, se conserva el documento nuevo. */ }
-    loadedProject.current = true;
+    setProjectReady(true);
   }, []);
   useEffect(() => {
-    if (skipFirstDirtyCheck.current) { skipFirstDirtyCheck.current = false; return; }
-    if (loadedProject.current) setSaved(false);
-  }, [shapes, layers, activeLayerId, material, thickness]);
+    if (!projectReady) return;
+    if (projectJustLoaded.current) { projectJustLoaded.current = false; return; }
+    setSaved(false);
+  }, [projectReady, shapes, layers, activeLayerId, material, thickness]);
   function saveProject() {
     try {
       localStorage.setItem('planox-project-v1', JSON.stringify({version:1,shapes,layers,activeLayerId,material,thickness}));
