@@ -7,7 +7,9 @@ Este documento separa las pruebas de compilación de la validación funcional en
 - [x] TypeScript y compilación Vite mediante GitHub Actions.
 - [x] Pruebas unitarias de conversiones de unidades, transformaciones de vista, límites y calibración geométrica.
 - [x] Pruebas unitarias iniciales del parser DXF ASCII (LINE, CIRCLE, ARC, LWPOLYLINE, unidades y entidades no soportadas).
-- [x] Pruebas unitarias del núcleo de calibración física (escala uniforme, radios, validación y errores).\n- [ ] Integración y pruebas de conversión DXF a coordenadas físicas dentro del editor.
+- [x] Pruebas unitarias del núcleo de calibración física (escala uniforme, radios, validación y errores).
+- [x] Conversión aislada de DXF a mm cuando INSUNITS es conocido (milímetros y pulgadas).
+- [ ] Integración de la conversión DXF a coordenadas físicas dentro del editor.
 - [ ] Pruebas de regresión de importación/exportación.
 
 ## Pruebas manuales del editor 2D
