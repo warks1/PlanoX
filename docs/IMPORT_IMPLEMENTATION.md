@@ -93,3 +93,8 @@ El parser inicial ahora exige coordenadas completas y finitas para LINE, CIRCLE 
 ## Interacción táctil de selección
 
 Las entidades 2D disponen de una zona de selección invisible más amplia que su trazo visible para facilitar la selección con dedo y stylus en pantallas pequeñas. La precisión del movimiento sigue limitada a las coordenadas del lienzo; el ajuste fino y el zoom de cámara todavía están pendientes.
+
+
+## Exportador SVG aislado y probado
+
+La serialización SVG se ha extraído a `src/svg.ts`. Genera grupos por capa, conserva visibilidad y color, escapa caracteres XML en nombres y atributos, y rechaza coordenadas no finitas. La exportación sigue declarando explícitamente que las coordenadas son unidades del lienzo, no milímetros. Hay pruebas unitarias para líneas, rectángulos, círculos, capas y validación de coordenadas.
