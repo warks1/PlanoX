@@ -142,6 +142,7 @@ export default function PhysicalCadEditor(props: Props) {
       return;
     }
     if (!draft) return;
+    if (tool === 'select') { setDraft(null); return; }
     const point = worldPoint(event);
     const end = { x: point.x, y: point.y };
     const dx = end.x - draft.startX, dy = end.y - draft.startY;
