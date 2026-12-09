@@ -59,3 +59,15 @@ Cada entidad debe incluir ID estable, tipo, layerId, estilo y metadatos de proce
 ## Regla de seguridad
 
 PlanoX no debe presentar como listo para fabricar ningún plano cuya unidad, escala o geometría no hayan sido validadas. El postprocesado CNC y la simulación de máquina son fases separadas.
+
+
+## Primer módulo geométrico añadido
+
+Se ha creado `src/geometry.ts` con funciones puras para:
+- Convertir unidades lineales habituales a milímetros y desde milímetros.
+- Transformar puntos entre coordenadas de mundo (Y positiva hacia arriba) y pantalla SVG (Y positiva hacia abajo).
+- Calcular límites de un conjunto de puntos y validar coordenadas finitas.
+- Calcular un factor de calibración a partir de una distancia conocida.
+- Interpretar códigos DXF INSUNITS frecuentes y devolver `null` cuando la unidad no se reconoce.
+
+Este módulo todavía no está conectado al editor visual ni al importador para transformar las entidades actuales. Es la base matemática aislada; el lienzo actual continúa usando coordenadas internas de pantalla.
