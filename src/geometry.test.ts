@@ -24,7 +24,7 @@ describe('conversiones de unidades', () => {
 
   it('rechaza valores no finitos y desbordamientos', () => {
     expect(() => convertToMillimeters(Number.NaN, 'mm')).toThrow();
-    expect(() => convertToMillimeters(Number.MAX_VALUE, 'km' as never)).toThrow();
+    expect(() => convertToMillimeters(Number.MAX_VALUE, 'm')).toThrow();
   });
 });
 
