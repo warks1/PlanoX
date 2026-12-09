@@ -125,3 +125,6 @@ El editor permite activar el ajuste de los puntos inicial y final de dibujo a la
 
 
 La conversión de puntero a coordenadas utiliza la matriz de transformación real del SVG cuando está disponible. Esto compensa las bandas de ajuste de aspecto y las dimensiones responsivas del lienzo, además del zoom aplicado al dibujo.
+
+
+En la previsualización DXF se muestra ahora el factor de conversión de las unidades INSUNITS reconocidas a milímetros. El factor es informativo: todavía no se aplica a la geometría importada, que continúa ajustándose visualmente al lienzo. La interfaz lo indica expresamente para evitar confundir detección de unidades con calibración real.
