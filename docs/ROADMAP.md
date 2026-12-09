@@ -6,11 +6,14 @@
 - [x] Base React + TypeScript + Vite.
 - [ ] Primer prototipo interactivo de dibujo.
 
-## Etapa 1 — Editor 2D
+## Etapa 1 — Editor 2D e importación esencial
 - Herramientas de línea, rectángulo, círculo, arco y recorte.
 - Rejilla, ajuste (snap), restricciones horizontales/verticales.
 - Cotas asociativas y entrada numérica exacta.
 - Deshacer/rehacer, selección múltiple y capas.
+- Importar SVG y DXF; inspección previa y conversión a modelo interno editable.
+- Importar PDF vectorial como geometría cuando sea posible; PDF escaneado e imágenes como fondo calibrable.
+- Informe de importación, detección de unidades/escala y avisos de elementos no compatibles.
 - Gestos táctiles: pan con dos dedos, zoom, selección y dibujo con uno.
 
 ## Etapa 2 — Chapa y plegado
@@ -19,12 +22,15 @@
 - Cálculo de desarrollo configurable y verificable.
 - Modelo 3D plegado y desplegado.
 - Lista de operaciones y secuencia de plegado.
+- Aplicar operaciones de chapa a geometría importada compatible.
 
-## Etapa 3 — Corte láser
+## Etapa 3 — Corte láser y formatos CAD avanzados
 - Geometría interior/exterior, lead-ins y marcado por capas.
 - Comprobación de contornos abiertos y geometrías duplicadas.
 - Nesting y estimación de aprovechamiento.
 - Exportación DXF/SVG con escala y unidades explícitas.
+- Importación/exportación DWG con biblioteca y licencias adecuadas.
+- Importación STEP (y posteriormente IGES) para referencia y edición 3D compatible.
 
 ## Etapa 4 — Planos y documentación
 - Vistas ortogonales, isométrica, sección y detalle.
@@ -41,5 +47,6 @@
 ## Criterios de calidad
 - Las cotas deben representar geometría real, no ser decoración.
 - Las unidades y escala deben permanecer explícitas.
+- La importación debe conservar el original y reportar pérdidas o entidades no compatibles.
 - No declarar un archivo como listo para máquina sin validar formato, tecnología y postprocesador.
 - Probar entrada táctil con dedo y stylus en dispositivos reales.
