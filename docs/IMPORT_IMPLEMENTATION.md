@@ -138,3 +138,6 @@ En la previsualización DXF se muestra ahora el factor de conversión de las uni
 - La acción de abrir sustituye el documento que está en pantalla; el usuario debe confirmar explícitamente.
 - La recuperación automática desde el almacenamiento local sigue disponible por separado.
 - No se incluyen todavía imágenes de referencia, historial de deshacer, preferencias de vista ni adjuntos externos en el archivo portátil.
+
+
+La validación de archivos `.planox` comprueba versión, entidades, identificadores únicos, referencias a capas, capa activa, espesor y colores hexadecimales seguros antes de permitir la sustitución del proyecto abierto.
