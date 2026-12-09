@@ -44,3 +44,15 @@ Los importadores SVG y DXF son primeras implementaciones, no importadores CAD co
 - La selección y el movimiento operan sobre la geometría 2D interna, incluidas las entidades importadas que se hayan convertido.
 
 Pendiente: selección múltiple, edición numérica de coordenadas y dimensiones, ajuste a rejilla, capas reales, deshacer/rehacer y pruebas automatizadas. La interacción actual es un primer editor de geometría, no un CAD paramétrico ni un sistema de cotas asociativas.
+
+
+## Capas y edición numérica inicial
+
+- Cada entidad pertenece a una capa identificada internamente.
+- Capas iniciales: Geometría e Importados.
+- Se puede crear una capa nueva, activarla para dibujar, ocultarla o bloquearla.
+- El color de capa distingue visualmente las entidades.
+- Una entidad seleccionada expone sus cuatro coordenadas internas (X1, Y1, X2, Y2) editables desde propiedades.
+- Las coordenadas mostradas son unidades del lienzo SVG (800 × 500), NO milímetros ni una escala física calibrada. No deben utilizarse como cotas de fabricación.
+
+Limitaciones pendientes: renombrar y borrar capas, mover entidades entre capas, gestión de orden/capas bloqueadas más completa, selección múltiple, cotas asociativas y sistema de unidades físicas. El historial deshacer/rehacer aún no está conectado.
