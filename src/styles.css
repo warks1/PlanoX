@@ -11,3 +11,5 @@
 .coordinate-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.coordinate-grid label{display:flex;flex-direction:column;gap:4px;color:#8291a5;font-size:9px;font-weight:700}.coordinate-grid input{width:100%;min-width:0;border:1px solid #dfe7f2;border-radius:6px;padding:7px 6px;color:#344b6b;font-size:10px;outline-color:#8bbcff}
 
 .panel-note{display:block;margin-top:7px;color:#8795a8;font-size:10px;line-height:1.45}.rail-action:disabled,.nav-item:disabled,.tool-btn:disabled,.icon-btn:disabled,.primary-btn:disabled,.print-btn:disabled{opacity:.42;cursor:not-allowed}
+
+.entity-layer{display:flex;flex-direction:column;gap:5px;margin:9px 0;color:#8291a5;font-size:9px;font-weight:700}.entity-layer select{width:100%;border:1px solid #e0e8f2;border-radius:6px;padding:7px;background:#fbfcff;color:#405775;font-size:10px}
