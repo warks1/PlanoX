@@ -98,3 +98,17 @@ Las entidades 2D disponen de una zona de selección invisible más amplia que su
 ## Exportador SVG aislado y probado
 
 La serialización SVG se ha extraído a `src/svg.ts`. Genera grupos por capa, conserva visibilidad y color, escapa caracteres XML en nombres y atributos, y rechaza coordenadas no finitas. La exportación sigue declarando explícitamente que las coordenadas son unidades del lienzo, no milímetros. Hay pruebas unitarias para líneas, rectángulos, círculos, capas y validación de coordenadas.
+
+
+## Atajos de teclado del editor
+
+- `V`: herramienta Seleccionar.
+- `L`: herramienta Línea.
+- `R`: herramienta Rectángulo.
+- `C`: herramienta Círculo.
+- `Supr` / `Backspace`: eliminar la entidad seleccionada.
+- `Esc`: cancelar el dibujo actual y limpiar la selección.
+- `Ctrl/Cmd + Z`: deshacer.
+- `Ctrl/Cmd + Shift + Z` o `Ctrl/Cmd + Y`: rehacer.
+
+Los atajos se ignoran cuando el foco está en un campo de texto, para no interferir con la edición numérica.
