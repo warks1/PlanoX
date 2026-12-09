@@ -9,6 +9,8 @@ Este documento separa las pruebas de compilación de la validación funcional en
 - [x] Pruebas unitarias iniciales del parser DXF ASCII (LINE, CIRCLE, ARC, LWPOLYLINE, unidades y entidades no soportadas).
 - [x] Pruebas unitarias del núcleo de calibración física (escala uniforme, radios, validación y errores).
 - [x] Conversión aislada de DXF a mm cuando INSUNITS es conocido (milímetros y pulgadas).
+- [x] Proyección mm → lienzo con pruebas de escala, inversión del eje Y, centrado y validación de geometría.
+- [x] Esquema PlanoX v2 con pruebas de migración v1 sin asignar unidades implícitas y validación de documentos físicos.
 - [ ] Integración de la conversión DXF a coordenadas físicas dentro del editor.
 - [ ] Pruebas de regresión de importación/exportación.
 
@@ -39,4 +41,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores están pendientes de ejecución. La batería actual contiene 44 pruebas unitarias distribuidas entre geometría, modelo físico, conversión DXF, parser DXF, proyectos y SVG. La ejecución de CI para la nueva conversión está pendiente; no se da por validada hasta que GitHub Actions finalice correctamente. Las pruebas manuales siguen pendientes.
+Las pruebas manuales anteriores están pendientes de ejecución. La batería actual contiene 53 pruebas unitarias distribuidas entre geometría, modelo físico, conversión DXF, parser DXF, proyección del lienzo, proyectos v1/v2 y SVG. La ejecución CI #151 ha superado instalación, auditoría de seguridad, pruebas y compilación. La validación CI del ajuste posterior de tipos y las pruebas manuales siguen pendientes. Las pruebas manuales siguen pendientes.
