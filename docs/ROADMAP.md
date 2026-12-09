@@ -16,6 +16,7 @@
 - Cotas asociativas y entrada numérica exacta.
 - [x] Capas básicas: crear, activar, ocultar y bloquear.
 - [x] Deshacer/rehacer básico para cambios geométricos.
+- [x] Guardado local y archivo portátil .planox con validación.
 - [ ] Selección múltiple.
 - [x] Edición numérica de coordenadas internas X1/Y1/X2/Y2 (unidades de lienzo).
 - [ ] Sistema de unidades físicas, escala calibrada y edición de dimensiones reales.
@@ -39,6 +40,7 @@
 - Comprobación de contornos abiertos y geometrías duplicadas.
 - Nesting y estimación de aprovechamiento.
 - [x] Exportación SVG básica por capas (unidades internas de lienzo; sin calibración física).
+- [x] Exportación/importación del formato nativo .planox.
 - [ ] Exportación DXF con escala y unidades físicas explícitas.
 - Importación/exportación DWG con biblioteca y licencias adecuadas.
 - Importación STEP (y posteriormente IGES) para referencia y edición 3D compatible.
