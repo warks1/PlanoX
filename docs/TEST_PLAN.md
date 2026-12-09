@@ -12,7 +12,8 @@ Este documento separa las pruebas de compilación de la validación funcional en
 - [x] Proyección mm → lienzo con pruebas de escala, inversión del eje Y, centrado y validación de geometría.
 - [x] Esquema PlanoX v2 con pruebas de migración v1 sin asignar unidades implícitas y validación de documentos físicos.
 - [x] Planificador de mosaico A4 1:1: orientación, márgenes, solape, cobertura geométrica y bloqueo de documentos no calibrados.
-- [ ] Integración de la conversión DXF a coordenadas físicas dentro del editor.
+- [x] Calibración DXF mediante dos puntos originales y distancia conocida, con exportación de proyecto v2 en mm desde el diálogo de importación.
+- [ ] Selección gráfica de puntos de calibración y edición directa de proyectos v2 en el editor.
 - [ ] Generación de PDF con páginas mosaico, marcas de unión y regla de comprobación.
 - [ ] Pruebas de regresión de importación/exportación.
 
@@ -56,4 +57,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores están pendientes de ejecución. La ejecución CI #177 (commit 31418a1) ha superado auditoría de dependencias, 66 pruebas unitarias y type-check/build. Ocho pruebas nuevas cubren el planificador A4 1:1. Las pruebas manuales y la validación física de impresoras siguen pendientes.
+Las pruebas manuales anteriores están pendientes de ejecución. GitHub Actions (ejecución 48256808256) ha superado auditoría de dependencias, 70 pruebas unitarias y type-check/build. Las pruebas incluyen ocho casos del planificador A4 1:1 y cuatro casos de calibración DXF. Las pruebas manuales y la validación física de impresoras siguen pendientes.
