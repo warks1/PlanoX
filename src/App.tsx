@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseDxf } from './dxf';
+import { dxfInsUnitsToMillimeters } from './geometry';
 import { serializeSvg } from './svg';
 import {
   Activity, Box, ChevronDown, Circle, Cloud, Command, Copy, Download,
@@ -142,8 +143,14 @@ function App() {
             : { id, type:'line', x1:tx(p.x1), y1:ty(p.y1), x2:tx(p.x2), y2:ty(p.y2), layerId:'imported' };
         });
         setPendingImportShapes(imported);
-        const unitNames: Record<number,string> = {1:'pulgadas',2:'pies',4:'milímetros',5:'centímetros',6:'metros'};
-        const unitText = parsed.unitsCode === null ? 'unidades no declaradas' : (unitNames[parsed.unitsCode] || 'código de unidad ' + parsed.unitsCode);
+        const millimetersPerUnit = dxfInsUnitsToMillimeters(parsed.unitsCode);
+        const unitText = parsed.unitsCode === null
+          ? 'unidades no declaradas'
+          : parsed.unitsCode === 0
+            ? 'DXF sin unidad definida'
+            : millimetersPerUnit === null
+              ? 'código de unidad no reconocido (' + parsed.unitsCode + ')'
+              : '1 unidad DXF = ' + millimetersPerUnit + ' mm (factor detectado, todavía no aplicado)';
         const warnings = parsed.unsupported.length ? ' Entidades no interpretadas: ' + parsed.unsupported.join(', ') + '.' : '';
         setImportMessage(imported.length + ' segmentos/figuras detectados. Unidades DXF: ' + unitText + '. La geometría se ajustó visualmente al lienzo; confirma la escala real antes de fabricar.' + warnings);
       } catch (error) {
