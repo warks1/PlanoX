@@ -29,6 +29,7 @@ function assertFiniteShape(shape: SvgShape): void {
 /** Serializa geometría del lienzo a SVG; no convierte unidades internas a mm. */
 export function serializeSvg(shapes: SvgShape[], layers: SvgLayer[]): string {
   const groups = layers.map(layer => {
+    if (!/^#[0-9a-f]{6}$/i.test(layer.color)) throw new Error(`El color de la capa ${layer.id} no es válido.`);
     const layerShapes = shapes.filter(shape => shape.layerId === layer.id);
     const elements = layerShapes.map(shape => {
       assertFiniteShape(shape);
