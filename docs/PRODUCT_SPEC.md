@@ -43,17 +43,20 @@ Las cotas y medidas son información de fabricación y deben derivarse siempre d
 - Mostrar unidad, escala, tolerancia y estado de calibración. Los planos importados sin unidades fiables no pueden presentarse como dimensionalmente verificados hasta calibrarlos.
 - Antes de imprimir o exportar, ejecutar una comprobación de cotas, escala, límites de página, unidades y geometría; mostrar errores y advertencias concretos.
 
-## Impresión a escala real en A4
-Además de los planos técnicos habituales, ofrecer una impresión de plantilla física de la pieza a escala 1:1 cuando toda la geometría que se debe representar quepa en el área imprimible de una hoja DIN A4 (210 × 297 mm), teniendo en cuenta márgenes, orientación y espacio requerido por marcas o referencias.
+## Impresión A4 a escala 1:1 y mosaico
+PlanoX ofrecerá una impresión de plantilla física a tamaño real. El papel será DIN A4 (210 × 297 mm), con orientación automática o seleccionable y un área imprimible configurable según los márgenes reales de la impresora.
 
-- Ofrecer una salida separada de plantilla 1:1, sin cajetín ni cotas que tapen el contorno; permitir incluir referencias mínimas de identificación y orientación.
-- Calcular el encaje con el área imprimible configurada, no asumir que la impresora puede imprimir hasta el borde.
-- En el diálogo de impresión, fijar tamaño de papel A4, escala 100 % / tamaño real y desactivar opciones del controlador como «ajustar a página» o «encoger páginas grandes».
-- Mostrar una previsualización con dimensiones físicas y aviso explícito si el controlador o el visor puede reescalar.
-- Incluir una línea/regla de comprobación (por ejemplo, 100 mm) para verificar la escala con una regla después de imprimir.
-- Si la pieza no cabe a 1:1, no reducirla silenciosamente: informar de las dimensiones que exceden el área imprimible y ofrecer el plano técnico a escala reducida o una futura impresión mosaico en varias hojas.
-- La escala 1:2 u otras escalas reducidas pueden ofrecerse como planos de referencia, pero nunca etiquetarse como plantilla 1:1.
-- La impresión 1:1 solo se considerará válida después de comprobar el PDF generado y la escala real de impresión; la configuración de software por sí sola no garantiza el comportamiento del controlador o impresora.
+- Si la pieza completa cabe en el área imprimible de una hoja, se prepara una plantilla 1:1 de una sola página.
+- Si no cabe, se divide en un mosaico de varias hojas A4 manteniendo escala 1:1 en todas ellas. Nunca se reduce la pieza para hacerla caber.
+- El planificador calcula filas, columnas, orden de lectura, ventanas físicas en mm y un solape configurable entre hojas para facilitar el montaje.
+- Cada hoja deberá incluir identificación del trabajo, posición en el mosaico, marcas de registro/unión y referencias de orientación; el contorno no debe quedar tapado.
+- La previsualización indicará dimensiones reales, orientación, márgenes, número de hojas y solape. El usuario podrá revisar el mosaico antes de imprimir.
+- La impresión debe usar tamaño real / 100 % y desactivar «ajustar a página», «encoger páginas grandes» y cualquier reescalado automático del visor/controlador.
+- Incluir una regla de comprobación (por ejemplo, 100 mm) para medir después de imprimir y detectar reescalado del controlador.
+- La impresión 1:1 se bloqueará si el documento no está calibrado o sus unidades físicas no son fiables.
+- La geometría maestra no se modifica al preparar páginas; solo se calculan ventanas de impresión en mm.
+- La escala 1:2 u otras escalas reducidas pueden ofrecerse como plano de referencia, pero nunca etiquetarse como plantilla 1:1.
+- La configuración de software no garantiza por sí sola el tamaño físico final: se debe verificar el PDF y medir la regla de control impresa.
 
 ## Exportación
 PDF para documentación; DXF/SVG para geometría 2D; STEP para intercambio 3D. DWG depende de librerías y licencias compatibles. Los formatos de máquina requieren postprocesadores específicos.
