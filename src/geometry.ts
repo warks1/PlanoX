@@ -111,7 +111,7 @@ export function dxfInsUnitsToMillimeters(code: number | null): number | null {
     14: 100,                   // decimeters
     15: 10000,                 // decameters
     16: 100000,                // hectometers
-    17: 1000000000,            // gigameters
+    17: 1000000000000,         // gigameters
     18: 149597870700000,       // astronomical units
     19: 9460730472580800000,   // light years
     20: 30856775814913670000,  // parsecs
