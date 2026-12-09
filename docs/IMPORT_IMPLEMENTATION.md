@@ -83,3 +83,8 @@ Las cifras de coordenadas editables en el panel son coordenadas del lienzo SVG, 
 ### Ajuste SVG de coordenadas
 
 El importador SVG básico ahora interpreta el origen y las dimensiones del atributo viewBox, conserva la proporción del dibujo al encajarlo en el lienzo y centra el resultado. Continúan sin procesarse transformaciones SVG, grupos con estilos heredados, paths, curvas complejas, símbolos, texto y unidades físicas CSS; por ello la importación sigue siendo parcial y visual.
+
+
+### Validación del lector DXF
+
+El parser inicial ahora exige coordenadas completas y finitas para LINE, CIRCLE y ARC, y omite polilíneas con vértices incompletos. Los elementos defectuosos se informan como no interpretados en vez de convertirse silenciosamente en geometría con coordenadas cero. Las pruebas automáticas cubren estos casos.
