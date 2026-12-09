@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseDxf } from './dxf';
 import {
   Activity, Box, ChevronDown, Circle, Cloud, Command, Copy, Download,
@@ -36,6 +36,41 @@ function App() {
   const [material, setMaterial] = useState('Acero S235');
   const [show3d, setShow3d] = useState(true);
   const [saved, setSaved] = useState(false);
+  const loadedProject = useRef(false);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('planox-project-v1');
+      if (raw) {
+        const project = JSON.parse(raw) as { shapes?: Shape[]; layers?: DrawingLayer[]; activeLayerId?: string; material?: string; thickness?: string };
+        if (Array.isArray(project.shapes) && Array.isArray(project.layers) && project.layers.length > 0) {
+          const validShapes = project.shapes.every(shape => Number.isInteger(shape.id) && ['line','rect','circle'].includes(shape.type) && [shape.x1,shape.y1,shape.x2,shape.y2].every(Number.isFinite) && typeof shape.layerId === 'string');
+          const validLayers = project.layers.every(layer => typeof layer.id === 'string' && typeof layer.name === 'string' && typeof layer.visible === 'boolean' && typeof layer.locked === 'boolean' && typeof layer.color === 'string');
+          if (validShapes && validLayers) {
+            setShapes(project.shapes);
+            setLayers(project.layers);
+            setActiveLayerId(project.layers.some(layer => layer.id === project.activeLayerId) ? project.activeLayerId! : project.layers[0].id);
+            if (typeof project.material === 'string') setMaterial(project.material);
+            if (typeof project.thickness === 'string' && Number.isFinite(Number(project.thickness))) setThickness(project.thickness);
+            nextId.current = Math.max(0, ...project.shapes.map(shape => shape.id)) + 1;
+            setSaved(true);
+          }
+        }
+      }
+    } catch { /* Si el almacenamiento está dañado, se conserva el documento nuevo. */ }
+    loadedProject.current = true;
+  }, []);
+  useEffect(() => {
+    if (loadedProject.current) setSaved(false);
+  }, [shapes, layers, activeLayerId, material, thickness]);
+  function saveProject() {
+    try {
+      localStorage.setItem('planox-project-v1', JSON.stringify({version:1,shapes,layers,activeLayerId,material,thickness}));
+      setSaved(true);
+    } catch {
+      setSaved(false);
+      window.alert('No se pudo guardar en este navegador. Comprueba el espacio disponible o los permisos de almacenamiento.');
+    }
+  }
   const [importOpen, setImportOpen] = useState(false);
   const [importMessage, setImportMessage] = useState('');
   const [importName, setImportName] = useState('');
@@ -213,7 +248,7 @@ function App() {
           <button className="nav-item"><Layers size={16}/> Biblioteca</button>
           <button className="nav-item"><Settings2 size={16}/> Ajustes</button>
         </nav>
-        <div className="top-actions"><span className="sync"><Cloud size={17}/> Guardado local</span><button className="icon-btn"><Activity size={18}/></button><div className="avatar">PX</div></div>
+        <div className="top-actions"><span className="sync"><Cloud size={17}/> {saved ? 'Guardado local' : 'Cambios sin guardar'}</span><button className="icon-btn"><Activity size={18}/></button><div className="avatar">PX</div></div>
       </header>
 
       <main className="workspace">
@@ -236,7 +271,7 @@ function App() {
         <section className="center-column">
           <div className="project-bar">
             <div><div className="eyebrow">PROYECTOS / SOPORTE METÁLICO</div><h1>Soporte metálico <span className="draft-tag">Borrador</span></h1></div>
-            <div className="project-actions"><button className="soft-btn" onClick={undo} title="Deshacer"><Undo2 size={17}/></button><button className="soft-btn" onClick={redo} title="Rehacer"><Redo2 size={17}/></button><button className="soft-btn" onClick={() => setSaved(true)}><Save size={16}/> {saved ? 'Guardado' : 'Guardar'}</button><button className="primary-btn"><Share2 size={16}/> Compartir</button></div>
+            <div className="project-actions"><button className="soft-btn" onClick={undo} title="Deshacer"><Undo2 size={17}/></button><button className="soft-btn" onClick={redo} title="Rehacer"><Redo2 size={17}/></button><button className="soft-btn" onClick={saveProject}><Save size={16}/> {saved ? 'Guardado' : 'Guardar proyecto'}</button><button className="primary-btn"><Share2 size={16}/> Compartir</button></div>
           </div>
 
           <div className="mode-tabs">
@@ -271,7 +306,7 @@ function App() {
             </div>
             <div className="canvas-footer"><span><span className="live-dot"/> Listo para diseñar</span><span>{shapes.length} elementos · Rejilla activa · Ajuste desactivado</span></div>
           </div>
-          <div className="bottom-status"><span><span className="live-dot"/> Todos los cambios sincronizados</span><span>{pointerLabel}</span><span>Versión prototipo 0.1</span></div>
+          <div className="bottom-status"><span><span className="live-dot"/> {saved ? 'Proyecto guardado localmente' : 'Cambios en esta sesión'}</span><span>{pointerLabel}</span><span>Versión prototipo 0.1</span></div>
         </section>
 
         <aside className="right-panel">
