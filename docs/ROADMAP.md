@@ -10,7 +10,9 @@
 - [x] Herramientas iniciales de línea, rectángulo y círculo.
 - [x] Selección individual, movimiento por arrastre y eliminación de entidades.
 - [ ] Herramientas de arco nativo y recorte.
-- Rejilla, ajuste (snap), restricciones horizontales/verticales.
+- [x] Ajuste opcional a rejilla menor de 20 unidades internas.
+- [x] Zoom con botones y rueda del ratón, sin alterar coordenadas.
+- [ ] Restricciones horizontales/verticales y rejilla con unidades físicas.
 - Cotas asociativas y entrada numérica exacta.
 - [x] Capas básicas: crear, activar, ocultar y bloquear.
 - [x] Deshacer/rehacer básico para cambios geométricos.
@@ -21,7 +23,8 @@
 - [ ] Completar importación SVG/DXF, curvas, bloques, transformaciones, unidades y preservación de capas originales.
 - Importar PDF vectorial como geometría cuando sea posible; PDF escaneado e imágenes como fondo calibrable.
 - Informe de importación, detección de unidades/escala y avisos de elementos no compatibles.
-- Gestos táctiles: pan con dos dedos, zoom, selección y dibujo con uno.
+- [x] Selección y dibujo con dedo/stylus; zonas de selección ampliadas.
+- [ ] Gestos táctiles: pan con dos dedos y zoom pinch.
 
 ## Etapa 2 — Chapa y plegado
 - Catálogo editable de materiales y espesores.
