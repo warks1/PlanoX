@@ -12,8 +12,10 @@
 - [ ] Herramientas de arco nativo y recorte.
 - Rejilla, ajuste (snap), restricciones horizontales/verticales.
 - Cotas asociativas y entrada numérica exacta.
-- [ ] Deshacer/rehacer, selección múltiple y capas.
-- [ ] Edición numérica de coordenadas y dimensiones.
+- [x] Capas básicas: crear, activar, ocultar y bloquear.
+- [ ] Deshacer/rehacer y selección múltiple.
+- [x] Edición numérica de coordenadas internas X1/Y1/X2/Y2 (unidades de lienzo).
+- [ ] Sistema de unidades físicas, escala calibrada y edición de dimensiones reales.
 - Importar SVG y DXF; inspección previa y conversión a modelo interno editable.
 - Importar PDF vectorial como geometría cuando sea posible; PDF escaneado e imágenes como fondo calibrable.
 - Informe de importación, detección de unidades/escala y avisos de elementos no compatibles.
