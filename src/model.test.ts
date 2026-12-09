@@ -64,4 +64,16 @@ describe('modelo CAD físico en milímetros', () => {
     };
     expect(validateCadDocument(invalid)).not.toEqual([]);
   });
+
+  it('valida referencias y tipos de cotas asociativas importadas', () => {
+    const doc = calibrateShapes(shapes, {
+      sourceA: { x: 10, y: 20 }, sourceB: { x: 110, y: 20 }, knownDistance: 250,
+    });
+    const valid = { ...doc, dimensions: [{ id: 1, shapeId: 1, kind: 'line-length', precision: 2 }] };
+    expect(validateCadDocument(valid)).toEqual([]);
+    expect(validateCadDocument({ ...valid, dimensions: [{ ...valid.dimensions[0], shapeId: 999 }] })).not.toEqual([]);
+    expect(validateCadDocument({ ...valid, dimensions: [{ ...valid.dimensions[0], kind: 'circle-diameter' }] })).not.toEqual([]);
+    expect(validateCadDocument({ ...valid, dimensions: [{ ...valid.dimensions[0], precision: 8 }] })).not.toEqual([]);
+  });
+
 });
