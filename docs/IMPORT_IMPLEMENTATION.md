@@ -128,3 +128,13 @@ La conversión de puntero a coordenadas utiliza la matriz de transformación rea
 
 
 En la previsualización DXF se muestra ahora el factor de conversión de las unidades INSUNITS reconocidas a milímetros. El factor es informativo: todavía no se aplica a la geometría importada, que continúa ajustándose visualmente al lienzo. La interfaz lo indica expresamente para evitar confundir detección de unidades con calibración real.
+
+
+## Archivo nativo portátil PlanoX
+
+- Se puede exportar el documento como archivo `.planox` (JSON versionado) con entidades, capas, capa activa, material y espesor de referencia.
+- El archivo `.planox` se puede volver a importar desde el selector de archivos.
+- Antes de abrirlo se valida la estructura y se muestra cuántas entidades y capas contiene.
+- La acción de abrir sustituye el documento que está en pantalla; el usuario debe confirmar explícitamente.
+- La recuperación automática desde el almacenamiento local sigue disponible por separado.
+- No se incluyen todavía imágenes de referencia, historial de deshacer, preferencias de vista ni adjuntos externos en el archivo portátil.
