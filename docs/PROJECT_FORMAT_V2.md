@@ -25,6 +25,12 @@ Para convertir geometría heredada a mm se necesitará un paso posterior de cali
 
 `createPhysicalPlanoXProject` permite crear un v2 con geometría mm ya calibrada y validada. Si el documento, sus capas o sus metadatos no son válidos, la creación falla.
 
+## Lectura y escritura del formato
+
+- `parsePlanoXProject` acepta JSON v1 o v2 y devuelve siempre un proyecto v2 validado.
+- `serializePlanoXProject` solo serializa proyectos v2 que pasan la validación completa.
+- JSON mal formado, versiones desconocidas, capas inconsistentes o geometría física no calibrada se rechazan con error.
+
 ## Estado de integración
 
 El esquema v2, la migración y sus pruebas están implementados como módulo independiente. El editor React sigue guardando y abriendo actualmente el esquema v1. No se debe cambiar manualmente la versión de un archivo antiguo: la adopción del v2 en la interfaz requiere integrar y probar el flujo de abrir, guardar, deshacer/rehacer e importación.
