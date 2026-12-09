@@ -13,7 +13,7 @@ El modelo de fabricación debe utilizar milímetros como unidad canónica. El zo
 - `calibrateShapes` calcula una escala a partir de dos puntos de referencia y una distancia real conocida.
 - El primer punto de referencia se convierte en el origen; se conserva la orientación de los ejes.
 - Los radios de los círculos se convierten con el mismo factor de escala.
-- `validateCadDocument` comprueba calibración, IDs, coordenadas y radios.
+- `validateCadDocument` comprueba calibración, IDs, coordenadas, radios y datos externos mal formados sin asumir que el JSON importado ya cumple los tipos de TypeScript.
 - `cadShapeToProjectShape` permite una conversión de compatibilidad hacia la representación visual antigua.
 
 ## Transformación física → lienzo
