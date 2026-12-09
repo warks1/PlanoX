@@ -5,7 +5,7 @@
 - Selector de archivos desde el editor.
 - Lectura de SVG en el navegador.
 - Conversión inicial de elementos SVG básicos: `rect`, `line` y `circle`.
-- Incorporación de esas entidades al lienzo 2D.
+- Previsualización lógica de las entidades detectadas y confirmación explícita antes de incorporarlas al lienzo 2D.
 - Mensaje de resultado y advertencia para comprobar unidades, escala y dimensiones.
 - Los formatos no implementados se identifican sin alterar el documento actual.
 
@@ -16,9 +16,9 @@
 - PDF vectorial y PDF escaneado.
 - DWG mediante SDK con licencia adecuada.
 - STEP/IGES para geometría 3D.
-- Previsualización aislada con selección de entidades antes de confirmar la importación.
+- Previsualización gráfica aislada sobre el lienzo y selección individual de entidades antes de confirmar la importación.
 - Pruebas automatizadas con archivos de muestra y validación de escala.
 
 ## Limitaciones importantes
 
-La conversión SVG actual es una primera prueba funcional, no un importador CAD completo. Los atributos de transformación, viewBox complejo, unidades físicas y geometrías curvas no están resueltos todavía. No debe utilizarse como fuente directa de fabricación sin revisar y validar el plano.
+La conversión SVG actual es una primera prueba funcional con confirmación previa, no un importador CAD completo. Los atributos de transformación, viewBox complejo, unidades físicas y geometrías curvas no están resueltos todavía. No debe utilizarse como fuente directa de fabricación sin revisar y validar el plano.
