@@ -88,3 +88,8 @@ El importador SVG básico ahora interpreta el origen y las dimensiones del atrib
 ### Validación del lector DXF
 
 El parser inicial ahora exige coordenadas completas y finitas para LINE, CIRCLE y ARC, y omite polilíneas con vértices incompletos. Los elementos defectuosos se informan como no interpretados en vez de convertirse silenciosamente en geometría con coordenadas cero. Las pruebas automáticas cubren estos casos.
+
+
+## Interacción táctil de selección
+
+Las entidades 2D disponen de una zona de selección invisible más amplia que su trazo visible para facilitar la selección con dedo y stylus en pantallas pequeñas. La precisión del movimiento sigue limitada a las coordenadas del lienzo; el ajuste fino y el zoom de cámara todavía están pendientes.
