@@ -37,4 +37,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores están pendientes de ejecución. La batería actual contiene 39 pruebas unitarias distribuidas entre geometría, modelo físico, parser DXF, proyectos y SVG. La corrección de una expectativa de prueba se ha enviado y su ejecución de CI está pendiente; no se da por validada hasta que GitHub Actions finalice correctamente. Las pruebas manuales siguen pendientes.
+Las pruebas manuales anteriores están pendientes de ejecución. La batería actual contiene 44 pruebas unitarias distribuidas entre geometría, modelo físico, conversión DXF, parser DXF, proyectos y SVG. La ejecución de CI para la nueva conversión está pendiente; no se da por validada hasta que GitHub Actions finalice correctamente. Las pruebas manuales siguen pendientes.
