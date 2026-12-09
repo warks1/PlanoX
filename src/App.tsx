@@ -321,7 +321,7 @@ function App() {
   function exportCalibratedDxfProject() {
     if (!pendingDxf) return;
     try {
-      const document = calibrateDxfToMillimeters(pendingDxf, {
+      const cadDocument = calibrateDxfToMillimeters(pendingDxf, {
         pointA: { x: Number(calibration.ax), y: Number(calibration.ay) },
         pointB: { x: Number(calibration.bx), y: Number(calibration.by) },
         knownDistanceMm: Number(calibration.distance),
@@ -331,7 +331,7 @@ function App() {
       const projectLayers = layers.some(layer => layer.id === 'imported')
         ? layers
         : [...layers, { id: 'imported', name: 'Importados', visible: true, locked: false, color: '#16866a' }];
-      const project = createPhysicalPlanoXProject(document, {
+      const project = createPhysicalPlanoXProject(cadDocument, {
         layers: projectLayers,
         activeLayerId: 'imported',
         material,
