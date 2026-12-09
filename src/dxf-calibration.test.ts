@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseDxf } from './dxf';
 import { calibrateDxfToMillimeters } from './dxf-calibration';
+import { createPhysicalPlanoXProject, parsePlanoXProject, serializePlanoXProject } from './project-v2';
 
 const dxf = `0
 SECTION
@@ -60,6 +61,23 @@ describe('calibración DXF con referencia conocida', () => {
     expect(() => calibrateDxfToMillimeters(parsed, {
       pointA: { x: Number.NaN, y: 0 }, pointB: { x: 1, y: 0 }, knownDistanceMm: 20,
     })).toThrow(/válidos/);
+  });
+
+  it('conserva la geometría calibrada al guardar y volver a leer un proyecto v2', () => {
+    const document = calibrateDxfToMillimeters(parseDxf(dxf), {
+      pointA: { x: 10, y: 20 }, pointB: { x: 110, y: 20 }, knownDistanceMm: 250,
+    });
+    const project = createPhysicalPlanoXProject(document, {
+      layers: [{ id: 'imported', name: 'Importados', visible: true, locked: false, color: '#16866a' }],
+      activeLayerId: 'imported',
+      material: 'Acero S235',
+      thickness: '2.00',
+    });
+    const reopened = parsePlanoXProject(serializePlanoXProject(project));
+    expect(reopened.geometry.space).toBe('mm');
+    if (reopened.geometry.space === 'mm') {
+      expect(reopened.geometry.document.shapes[0]).toMatchObject({ x1: 0, x2: 250, y1: 0, y2: 0 });
+    }
   });
 
   it('rechaza un DXF sin entidades compatibles', () => {
