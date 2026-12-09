@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calibrateShapes, cadShapeToProjectShape, validateCadDocument } from './model';
 import type { ProjectShape } from './project';
+import type { CadDocument } from './model';
 
 const shapes: ProjectShape[] = [
   { id: 1, type: 'line', x1: 10, y1: 20, x2: 110, y2: 20, layerId: 'cut' },
@@ -69,9 +70,9 @@ describe('modelo CAD físico en milímetros', () => {
     const doc = calibrateShapes(shapes, {
       sourceA: { x: 10, y: 20 }, sourceB: { x: 110, y: 20 }, knownDistance: 250,
     });
-    const valid = { ...doc, dimensions: [{ id: 1, shapeId: 1, kind: 'line-length', precision: 2 }] };
+    const valid: CadDocument = { ...doc, dimensions: [{ id: 1, shapeId: 1, kind: 'line-length', precision: 2 }] };
     expect(validateCadDocument(valid)).toEqual([]);
-    expect(validateCadDocument({ ...valid, dimensions: [{ ...valid.dimensions[0], shapeId: 999 }] })).not.toEqual([]);
+    expect(validateCadDocument({ ...valid, dimensions: [{ ...valid.dimensions![0], shapeId: 999 }] })).not.toEqual([]);
     expect(validateCadDocument({ ...valid, dimensions: [{ ...valid.dimensions[0], kind: 'circle-diameter' }] })).not.toEqual([]);
     expect(validateCadDocument({ ...valid, dimensions: [{ ...valid.dimensions[0], precision: 8 }] })).not.toEqual([]);
   });
