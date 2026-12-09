@@ -288,7 +288,7 @@ function App() {
 
   function renderShape(s: Shape, preview = false) {
     const common = { stroke: preview ? '#1d70ed' : selectedId === s.id ? '#e28a19' : (layers.find(layer => layer.id === s.layerId)?.color || '#1458b8'), strokeWidth: selectedId === s.id ? 3.5 : 2.4, fill: 'none', vectorEffect: 'non-scaling-stroke' as const, 'data-shape-id': s.id, style: { cursor: tool === 'select' ? 'move' : 'inherit' } };
-    const hitTarget = { stroke:'transparent', strokeWidth:48, fill:'none', pointerEvents:'stroke' as const, 'data-shape-id':s.id, style:{cursor:tool === 'select' ? 'move' : 'inherit'} };
+    const hitTarget = { stroke:'transparent', strokeWidth:48 / zoom, fill:'none', pointerEvents:'stroke' as const, 'data-shape-id':s.id, style:{cursor:tool === 'select' ? 'move' : 'inherit'} };
     if (s.type === 'line') return <g key={s.id}><line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} {...common}/><line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} {...hitTarget}/></g>;
     if (s.type === 'rect') {
       const x=Math.min(s.x1,s.x2), y=Math.min(s.y1,s.y2), width=Math.abs(s.x2-s.x1), height=Math.abs(s.y2-s.y1);
