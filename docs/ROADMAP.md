@@ -12,7 +12,7 @@
 - [ ] Herramientas de arco nativo y recorte.
 - [x] Ajuste opcional a rejilla menor de 20 unidades internas.
 - [x] Zoom con botones y rueda del ratón, sin alterar coordenadas.
-- [ ] Restricciones horizontales/verticales durante el dibujo.
+- [x] Restricción horizontal/vertical de líneas con Shift y cuadrados con Shift en el editor físico.
 - [x] Snap geométrico configurable en mm para dibujo y arrastre; entrada numérica conserva precisión sin redondeo.
 - [ ] Cotas asociativas reales derivadas del modelo físico en mm, con entrada numérica, tolerancias y detección de contradicciones.
 - [ ] Comprobaciones dimensionales antes de guardar/exportar/imprimir; nunca usar píxeles como fuente de cotas.
