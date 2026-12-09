@@ -24,7 +24,9 @@
 - [x] Conversión aislada de DXF a geometría física en mm cuando INSUNITS es conocido (no integrada en el editor).
 - [x] Proyección física mm → lienzo con escala uniforme, inversión de Y y ajuste a área visible (módulo aislado).
 - [x] Esquema nativo v2 con espacio geométrico explícito y migración segura v1 → legacy-canvas (módulo aislado).
-- [x] Extracción de coordenadas DXF originales para calibración manual cuando INSUNITS falta (módulo aislado).
+- [x] Extracción de coordenadas DXF originales para calibración manual cuando INSUNITS falta.
+- [x] Calibración DXF mediante dos puntos y distancia real en mm; exportación desde el diálogo de importación a proyecto físico PlanoX v2.
+- [ ] Selección gráfica de los dos puntos directamente sobre una previsualización DXF.
 - [ ] Integrar el esquema v2 y el modelo en mm como fuente única del editor, guardado e importadores.
 - [x] Importación inicial parcial SVG básico y DXF ASCII con previsualización.
 - [ ] Completar importación SVG/DXF, curvas, bloques, transformaciones, unidades y preservación de capas originales.
@@ -46,13 +48,13 @@
 - Comprobación de contornos abiertos y geometrías duplicadas.
 - Nesting y estimación de aprovechamiento.
 - [x] Exportación SVG básica por capas (unidades internas de lienzo; sin calibración física).
-- [x] Exportación/importación del formato nativo .planox.
+- [x] Exportación/importación del formato nativo .planox v1 y esquema físico v2.
 - [ ] Exportación DXF con escala y unidades físicas explícitas.
 - Importación/exportación DWG con biblioteca y licencias adecuadas.
 - Importación STEP (y posteriormente IGES) para referencia y edición 3D compatible.
 
 ## Etapa 4 — Planos y documentación
-- Vistas ortogonales, isométrica, sección y detalle.
+- Vistas ortogonales, isométricas, sección y detalle.
 - Cotas generales, de fabricación y de plegado.
 - Cajetín, revisiones, formatos A4/A3/A2 y escalas.
 - [x] Planificador geométrico de páginas A4 a escala 1:1 con orientación, márgenes, solape y mosaico; pendiente de conectarlo al PDF/impresión.
