@@ -51,16 +51,18 @@ function validMetadata(value: { material?: unknown; thickness?: unknown }): bool
 export function isPlanoXProjectV2(value: unknown): value is PlanoXProjectV2 {
   if (!value || typeof value !== 'object') return false;
   const project = value as Partial<PlanoXProjectV2>;
-  if (project.version !== 2 || !validLayers(project.layers, project.activeLayerId) || !validMetadata(project)) return false;
+  if (project.version !== 2 || !project.layers || typeof project.activeLayerId !== 'string' ||
+      !validLayers(project.layers, project.activeLayerId) || !validMetadata(project)) return false;
   const layerIds = new Set(project.layers.map(layer => layer.id));
-  if (!project.geometry || typeof project.geometry !== 'object') return false;
-  if (project.geometry.space === 'legacy-canvas') {
-    return validShapes(project.geometry.shapes, layerIds);
+  const geometry = project.geometry;
+  if (!geometry || typeof geometry !== 'object') return false;
+  if (geometry.space === 'legacy-canvas') {
+    return validShapes(geometry.shapes, layerIds);
   }
-  if (project.geometry.space === 'mm') {
-    return !!project.geometry.document &&
-      validateCadDocument(project.geometry.document).length === 0 &&
-      project.geometry.document.shapes.every(shape => layerIds.has(shape.layerId));
+  if (geometry.space === 'mm') {
+    return !!geometry.document &&
+      validateCadDocument(geometry.document).length === 0 &&
+      geometry.document.shapes.every(shape => layerIds.has(shape.layerId));
   }
   return false;
 }
