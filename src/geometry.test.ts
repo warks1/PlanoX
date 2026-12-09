@@ -22,8 +22,9 @@ describe('conversiones de unidades', () => {
     expect(unitToMillimeters('ft')).toBeCloseTo(304.8);
   });
 
-  it('rechaza valores no finitos', () => {
+  it('rechaza valores no finitos y desbordamientos', () => {
     expect(() => convertToMillimeters(Number.NaN, 'mm')).toThrow();
+    expect(() => convertToMillimeters(Number.MAX_VALUE, 'km' as never)).toThrow();
   });
 });
 
@@ -42,8 +43,9 @@ describe('transformación de vista', () => {
     expect(restored.y).toBeCloseTo(original.y, 10);
   });
 
-  it('rechaza escala cero o negativa', () => {
+  it('rechaza escala cero o negativa y coordenadas no finitas', () => {
     expect(() => worldToScreen({ x: 0, y: 0 }, { ...view, scale: 0 })).toThrow();
+    expect(() => worldToScreen({ x: Number.NaN, y: 0 }, view)).toThrow();
   });
 });
 
