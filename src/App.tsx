@@ -264,7 +264,6 @@ function App() {
                 <defs><pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8eef8" strokeWidth="1"/></pattern><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#smallGrid)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#d7e2f2" strokeWidth="1.2"/></pattern></defs>
                 <rect width="800" height="500" fill="url(#grid)"/>
                 <g>{shapes.filter(s => layers.find(layer => layer.id === s.layerId)?.visible !== false).map(s => renderShape(s))}{draft && renderShape(draft, true)}</g>
-                <g className="dimension-lines"><path d="M230 125 V145 M530 125 V145 M230 132 H530 M220 150 H205 M220 370 H205 M212 150 V370" /><path d="M230 388 V405 M530 388 V405 M230 397 H530"/><text x="380" y="119" textAnchor="middle">120.00</text><text x="198" y="260" transform="rotate(-90 198 260)" textAnchor="middle">80.00</text><text x="380" y="390" textAnchor="middle">100.00</text></g>
                 <g className="origin"><path d="M35 455 H82 M35 455 V410" stroke="#1473e6" strokeWidth="2"/><path d="M82 455 l-7 -4 v8 z M35 410 l-4 7 h8 z" fill="#1473e6"/><text x="88" y="460">X</text><text x="29" y="402">Y</text></g>
               </svg>
               <div className="canvas-floating"><button><Minus size={15}/></button><span>100%</span><button><Plus size={15}/></button></div>
