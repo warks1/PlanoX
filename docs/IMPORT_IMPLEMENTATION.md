@@ -56,3 +56,11 @@ Pendiente: selección múltiple, edición numérica de coordenadas y dimensiones
 - Las coordenadas mostradas son unidades del lienzo SVG (800 × 500), NO milímetros ni una escala física calibrada. No deben utilizarse como cotas de fabricación.
 
 Limitaciones pendientes: renombrar y borrar capas, mover entidades entre capas, gestión de orden/capas bloqueadas más completa, selección múltiple, cotas asociativas y sistema de unidades físicas. El historial deshacer/rehacer aún no está conectado.
+
+
+## Exportación SVG inicial
+
+- El botón de exportación genera un archivo SVG descargable con líneas, rectángulos y círculos.
+- Agrupa las entidades por capa, conserva el nombre, color y visibilidad de cada capa.
+- Incluye metadatos que advierten que las coordenadas exportadas son unidades del lienzo 800 × 500, no dimensiones físicas calibradas.
+- No es todavía un DXF de fabricación ni un archivo CNC. Antes de usar cualquier geometría en taller hay que establecer escala/unidades reales y validar contornos.
