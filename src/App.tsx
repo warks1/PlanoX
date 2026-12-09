@@ -413,7 +413,7 @@ function App() {
         <div className="brand"><div className="brand-mark">X</div><span>Plano<span className="brand-x">X</span></span></div>
         <nav className="main-nav">
           <button className="nav-item active"><Grid2X2 size={16}/> Inicio</button>
-          <button className="nav-item" onClick={() => {setImportOpen(true);setImportPreview(false);setImportMessage('');setPendingImportShapes([]);setPendingProject(null);}}><FolderOpen size={16}/> Importar plano</button>
+          <button className="nav-item" onClick={() => {setImportOpen(true);setImportPreview(false);setImportMessage('');setPendingImportShapes([]);setPendingProject(null);setPendingPhysicalProject(null);setPendingDxf(null);setCalibrationError('');}}><FolderOpen size={16}/> Importar plano</button>
           <button className="nav-item" disabled title="Función pendiente"><Layers size={16}/> Biblioteca</button>
           <button className="nav-item" disabled title="Función pendiente"><Settings2 size={16}/> Ajustes</button>
         </nav>
