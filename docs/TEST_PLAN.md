@@ -7,7 +7,7 @@ Este documento separa las pruebas de compilación de la validación funcional en
 - [x] TypeScript y compilación Vite mediante GitHub Actions.
 - [x] Pruebas unitarias de conversiones de unidades, transformaciones de vista, límites y calibración geométrica.
 - [x] Pruebas unitarias iniciales del parser DXF ASCII (LINE, CIRCLE, ARC, LWPOLYLINE, unidades y entidades no soportadas).
-- [ ] Pruebas de conversión de geometría DXF a coordenadas físicas y de calibración.
+- [x] Pruebas unitarias del núcleo de calibración física (escala uniforme, radios, validación y errores).\n- [ ] Integración y pruebas de conversión DXF a coordenadas físicas dentro del editor.
 - [ ] Pruebas de regresión de importación/exportación.
 
 ## Pruebas manuales del editor 2D
@@ -37,4 +37,4 @@ Este documento separa las pruebas de compilación de la validación funcional en
 
 ## Estado
 
-Las pruebas manuales anteriores están pendientes de ejecución. Las pruebas unitarias geométricas y del parser se ejecutan en CI mediante Vitest (34 casos en la batería actual). La compilación de TypeScript/Vite se ha completado correctamente en GitHub Actions para el commit de código `64c0168`.
+Las pruebas manuales anteriores están pendientes de ejecución. La batería actual contiene 39 pruebas unitarias distribuidas entre geometría, modelo físico, parser DXF, proyectos y SVG. La corrección de una expectativa de prueba se ha enviado y su ejecución de CI está pendiente; no se da por validada hasta que GitHub Actions finalice correctamente. Las pruebas manuales siguen pendientes.
