@@ -20,6 +20,8 @@ function App() {
   const [mode, setMode] = useState<'laser' | 'bend'>('bend');
   const [tool, setTool] = useState<Tool>('select');
   const [shapes, setShapes] = useState<Shape[]>(initialShapes);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const dragRef = useRef<{ id: number; startX: number; startY: number; shape: Shape } | null>(null);
   const [draft, setDraft] = useState<Shape | null>(null);
   const [drawing, setDrawing] = useState(false);
   const [thickness, setThickness] = useState('2.00');
@@ -108,7 +110,21 @@ function App() {
   }
 
   function startDrawing(e: React.PointerEvent<SVGSVGElement>) {
-    if (tool === 'select') return;
+    if (tool === 'select') {
+      const target = e.target as SVGElement;
+      const shapeNode = target.closest('[data-shape-id]');
+      const id = shapeNode ? Number(shapeNode.getAttribute('data-shape-id')) : null;
+      setSelectedId(id);
+      if (id !== null) {
+        const shape = shapes.find(item => item.id === id);
+        if (shape) {
+          const point = pointFromEvent(e);
+          dragRef.current = { id, startX: point.x, startY: point.y, shape };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
+      }
+      return;
+    }
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = pointFromEvent(e);
@@ -117,12 +133,23 @@ function App() {
   }
 
   function moveDrawing(e: React.PointerEvent<SVGSVGElement>) {
+    const drag = dragRef.current;
+    if (drag) {
+      const point = pointFromEvent(e);
+      const dx = point.x - drag.startX, dy = point.y - drag.startY;
+      setShapes(current => current.map(shape => shape.id === drag.id ? {
+        ...drag.shape, x1: drag.shape.x1 + dx, y1: drag.shape.y1 + dy,
+        x2: drag.shape.x2 + dx, y2: drag.shape.y2 + dy
+      } : shape));
+      return;
+    }
     if (!drawing || !draft) return;
     const p = pointFromEvent(e);
     setDraft({ ...draft, x2: p.x, y2: p.y });
   }
 
   function finishDrawing(e: React.PointerEvent<SVGSVGElement>) {
+    if (dragRef.current) { dragRef.current = null; return; }
     if (!drawing || !draft) return;
     const p = pointFromEvent(e);
     const finished = { ...draft, x2: p.x, y2: p.y };
@@ -135,7 +162,7 @@ function App() {
   }
 
   function renderShape(s: Shape, preview = false) {
-    const common = { stroke: preview ? '#1d70ed' : '#1458b8', strokeWidth: 2.4, fill: 'none', vectorEffect: 'non-scaling-stroke' as const };
+    const common = { stroke: preview ? '#1d70ed' : selectedId === s.id ? '#e28a19' : '#1458b8', strokeWidth: selectedId === s.id ? 3.5 : 2.4, fill: 'none', vectorEffect: 'non-scaling-stroke' as const, 'data-shape-id': s.id, style: { cursor: tool === 'select' ? 'move' : 'inherit' } };
     if (s.type === 'line') return <line key={s.id} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} {...common} />;
     if (s.type === 'rect') return <rect key={s.id} x={Math.min(s.x1,s.x2)} y={Math.min(s.y1,s.y2)} width={Math.abs(s.x2-s.x1)} height={Math.abs(s.y2-s.y1)} rx="2" {...common} />;
     const r = Math.hypot(s.x2-s.x1, s.y2-s.y1);
@@ -158,7 +185,7 @@ function App() {
       <main className="workspace">
         <aside className="left-rail">
           <div className="rail-heading">ESPACIO DE TRABAJO</div>
-          <button className="rail-action selected"><MousePointer2 size={18}/> Seleccionar</button>
+          <button className={tool === 'select' ? 'rail-action selected' : 'rail-action'} onClick={() => setTool('select')}><MousePointer2 size={18}/> Seleccionar</button>
           <button className={tool === 'line' ? 'rail-action selected' : 'rail-action'} onClick={() => setTool('line')}><Pencil size={18}/> Línea</button>
           <button className={tool === 'rect' ? 'rail-action selected' : 'rail-action'} onClick={() => setTool('rect')}><Square size={18}/> Rectángulo</button>
           <button className={tool === 'circle' ? 'rail-action selected' : 'rail-action'} onClick={() => setTool('circle')}><Circle size={18}/> Círculo</button>
@@ -201,7 +228,7 @@ function App() {
           <div className="canvas-card">
             <div className="canvas-heading"><div><span className="live-dot"/> Plano 2D <span className="muted">· escala de trabajo 1:1</span></div><div className="canvas-meta">X 0.00 · Y 0.00 · {unit}</div></div>
             <div className="canvas-area">
-              <svg ref={svgRef} viewBox="0 0 800 500" className={tool === 'select' ? 'drawing-svg select-mode' : 'drawing-svg draw-mode'} onPointerDown={startDrawing} onPointerMove={moveDrawing} onPointerUp={finishDrawing} onPointerCancel={() => {setDrawing(false);setDraft(null);}}>
+              <svg ref={svgRef} viewBox="0 0 800 500" className={tool === 'select' ? 'drawing-svg select-mode' : 'drawing-svg draw-mode'} onPointerDown={startDrawing} onPointerMove={moveDrawing} onPointerUp={finishDrawing} onPointerCancel={() => {setDrawing(false);setDraft(null);dragRef.current=null;}}>
                 <defs><pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8eef8" strokeWidth="1"/></pattern><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#smallGrid)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#d7e2f2" strokeWidth="1.2"/></pattern></defs>
                 <rect width="800" height="500" fill="url(#grid)"/>
                 <g>{shapes.map(s => renderShape(s))}{draft && renderShape(draft, true)}</g>
@@ -209,7 +236,7 @@ function App() {
                 <g className="origin"><path d="M35 455 H82 M35 455 V410" stroke="#1473e6" strokeWidth="2"/><path d="M82 455 l-7 -4 v8 z M35 410 l-4 7 h8 z" fill="#1473e6"/><text x="88" y="460">X</text><text x="29" y="402">Y</text></g>
               </svg>
               <div className="canvas-floating"><button><Minus size={15}/></button><span>100%</span><button><Plus size={15}/></button></div>
-              <div className="canvas-hint"><Pencil size={14}/> {tool === 'select' ? 'Selecciona una herramienta para dibujar' : 'Pulsa y arrastra para dibujar'} · Compatible con dedo y stylus</div>
+              <div className="canvas-hint"><Pencil size={14}/> {tool === 'select' ? 'Toca una entidad para seleccionarla y arrástrala para moverla' : 'Pulsa y arrastra para dibujar'} · Compatible con dedo y stylus</div>
             </div>
             <div className="canvas-footer"><span><span className="live-dot"/> Listo para diseñar</span><span>{shapes.length} elementos · Rejilla activa · Ajuste desactivado</span></div>
           </div>
@@ -218,7 +245,7 @@ function App() {
 
         <aside className="right-panel">
           <div className="panel-title">Propiedades <ChevronDown size={16}/></div>
-          <div className="property-block"><label>Proceso</label><div className="process-chip">{mode === 'bend' ? <Workflow size={17}/> : <Activity size={17}/>} {mode === 'bend' ? 'Plegadora' : 'Corte láser'}</div></div>
+          <div className="property-block"><label>Entidad seleccionada</label>{selectedId === null ? <div className="mini-property"><span>Ninguna</span><b>Selecciona en el plano</b></div> : <><div className="mini-property"><span>ID / tipo</span><b>#{selectedId} · {shapes.find(s => s.id === selectedId)?.type}</b></div><button className="print-btn" onClick={() => {setShapes(items => items.filter(s => s.id !== selectedId));setSelectedId(null);}}>Eliminar entidad</button></>}</div><div className="property-block"><label>Proceso</label><div className="process-chip">{mode === 'bend' ? <Workflow size={17}/> : <Activity size={17}/>} {mode === 'bend' ? 'Plegadora' : 'Corte láser'}</div></div>
           <div className="property-block"><label>Material</label><select value={material} onChange={e => setMaterial(e.target.value)}><option>Acero S235</option><option>Acero inoxidable 304</option><option>Aluminio 5754</option><option>Galvanizado DX51</option></select></div>
           <div className="property-block"><label>Espesor de chapa</label><div className="stepper"><button onClick={() => setThickness(v => String(Math.max(.5, Number(v)-.5).toFixed(2)))}><Minus size={14}/></button><b>{thickness} mm</b><button onClick={() => setThickness(v => String((Number(v)+.5).toFixed(2)))}><Plus size={14}/></button></div></div>
           {mode === 'bend' && <div className="property-block"><label>Parámetros de plegado</label><div className="mini-property"><span>Radio interior</span><b>2.00 mm</b></div><div className="mini-property"><span>Ángulo</span><b>90°</b></div><div className="mini-property"><span>Factor K</span><b>0.42</b></div></div>}
