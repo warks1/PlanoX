@@ -142,7 +142,7 @@ function App() {
         if (isPlanoXProjectV2(parsed)) {
           setPendingPhysicalProject(parsed);
           setImportMessage(parsed.geometry.space === 'mm'
-            ? 'Proyecto PlanoX v2 válido: geometría física calibrada en mm. La edición de documentos v2 en el lienzo todavía no está habilitada; el archivo se ha validado sin modificar el proyecto actual.'
+            ? 'Proyecto PlanoX v2 válido: geometría física calibrada en mm. Puedes abrirlo en el editor físico para trabajar directamente con sus medidas.'
             : 'Proyecto PlanoX v2 válido con geometría heredada de lienzo. La apertura directa de v2 está pendiente.');
         } else if (isPlanoXProject(parsed)) {
           setPendingProject(parsed);
