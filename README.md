@@ -34,7 +34,7 @@ Implementado inicialmente:
 
 Pendiente:
 - Cotas asociativas, restricciones geométricas, snapping con rejilla física y selección múltiple.
-- Pruebas manuales del editor físico con ratón, pantallas táctiles y stylus.
+- Pruebas manuales del editor físico con cotas asociativas editables con ratón, pantallas táctiles y stylus.
 - Calibración gráfica DXF y comprobaciones dimensionales antes de fabricación.
 - Importación completa de SVG/DXF y formatos DWG, PDF y STEP.
 - Motor geométrico CAD, modelo 3D paramétrico y funciones reales de plegado/láser.
