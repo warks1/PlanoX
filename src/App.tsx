@@ -21,6 +21,7 @@ const initialShapes: Shape[] = [
 function App() {
   const [mode, setMode] = useState<'laser' | 'bend'>('bend');
   const [tool, setTool] = useState<Tool>('select');
+  const [zoom, setZoom] = useState(1);
   const [shapes, setShapes] = useState<Shape[]>(initialShapes);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [layers, setLayers] = useState<DrawingLayer[]>([{id:'geometry',name:'Geometría',visible:true,locked:false,color:'#1458b8'},{id:'imported',name:'Importados',visible:true,locked:false,color:'#16866a'}]);
@@ -192,9 +193,11 @@ function App() {
 
   function pointFromEvent(e: React.PointerEvent<SVGSVGElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
+    const screenX = ((e.clientX - rect.left) / rect.width) * 800;
+    const screenY = ((e.clientY - rect.top) / rect.height) * 500;
     return {
-      x: Math.max(0, Math.min(800, ((e.clientX - rect.left) / rect.width) * 800)),
-      y: Math.max(0, Math.min(500, ((e.clientY - rect.top) / rect.height) * 500)),
+      x: (screenX - 400 * (1 - zoom)) / zoom,
+      y: (screenY - 250 * (1 - zoom)) / zoom,
     };
   }
 
@@ -346,10 +349,10 @@ function App() {
               <svg ref={svgRef} viewBox="0 0 800 500" className={tool === 'select' ? 'drawing-svg select-mode' : 'drawing-svg draw-mode'} onPointerDown={startDrawing} onPointerMove={moveDrawing} onPointerUp={finishDrawing} onPointerCancel={() => {setDrawing(false);setDraft(null);dragRef.current=null;}}>
                 <defs><pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8eef8" strokeWidth="1"/></pattern><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#smallGrid)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#d7e2f2" strokeWidth="1.2"/></pattern></defs>
                 <rect width="800" height="500" fill="url(#grid)"/>
-                <g>{shapes.filter(s => layers.find(layer => layer.id === s.layerId)?.visible !== false).map(s => renderShape(s))}{draft && renderShape(draft, true)}</g>
+                <g transform={`translate(${400 * (1 - zoom)} ${250 * (1 - zoom)}) scale(${zoom})`}>{shapes.filter(s => layers.find(layer => layer.id === s.layerId)?.visible !== false).map(s => renderShape(s))}{draft && renderShape(draft, true)}</g>
                 <g className="origin"><path d="M35 455 H82 M35 455 V410" stroke="#1473e6" strokeWidth="2"/><path d="M82 455 l-7 -4 v8 z M35 410 l-4 7 h8 z" fill="#1473e6"/><text x="88" y="460">X</text><text x="29" y="402">Y</text></g>
               </svg>
-              <div className="canvas-floating"><button disabled><Minus size={15}/></button><span>100%</span><button disabled><Plus size={15}/></button></div>
+              <div className="canvas-floating"><button onClick={() => setZoom(value => Math.max(0.25, Number((value / 1.25).toFixed(2))))} title="Alejar"><Minus size={15}/></button><span>{Math.round(zoom * 100)}%</span><button onClick={() => setZoom(value => Math.min(4, Number((value * 1.25).toFixed(2))))} title="Acercar"><Plus size={15}/></button></div>
               <div className="canvas-hint"><Pencil size={14}/> {tool === 'select' ? 'Toca una entidad para seleccionarla y arrástrala para moverla' : 'Pulsa y arrastra para dibujar'} · Compatible con dedo y stylus</div>
             </div>
             <div className="canvas-footer"><span><span className="live-dot"/> Listo para diseñar</span><span>{shapes.length} elementos · Rejilla activa · Ajuste desactivado</span></div>
