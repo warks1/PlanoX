@@ -1,0 +1,172 @@
+import { useMemo, useRef, useState } from 'react';
+import {
+  Activity, Box, ChevronDown, Circle, Cloud, Command, Copy, Download,
+  FilePlus2, FolderOpen, Grid2X2, Layers, Maximize2, Minus, MousePointer2,
+  Move, Pencil, Plus, Printer, Redo2, Ruler, Save, Settings2, Share2,
+  Square, Undo2, WandSparkles, Workflow, ZoomIn
+} from 'lucide-react';
+
+type Tool = 'select' | 'line' | 'rect' | 'circle';
+type Shape = { id: number; type: Exclude<Tool, 'select'>; x1: number; y1: number; x2: number; y2: number };
+
+const initialShapes: Shape[] = [
+  { id: 1, type: 'rect', x1: 230, y1: 150, x2: 530, y2: 370 },
+  { id: 2, type: 'circle', x1: 285, y1: 205, x2: 325, y2: 245 },
+  { id: 3, type: 'circle', x1: 435, y1: 285, x2: 475, y2: 325 },
+];
+
+function App() {
+  const [mode, setMode] = useState<'laser' | 'bend'>('bend');
+  const [tool, setTool] = useState<Tool>('select');
+  const [shapes, setShapes] = useState<Shape[]>(initialShapes);
+  const [draft, setDraft] = useState<Shape | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  const [thickness, setThickness] = useState('2.00');
+  const [material, setMaterial] = useState('Acero S235');
+  const [show3d, setShow3d] = useState(true);
+  const [dimension, setDimension] = useState('120');
+  const [unit, setUnit] = useState('mm');
+  const [activeView, setActiveView] = useState('Plano');
+  const [saved, setSaved] = useState(false);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const nextId = useRef(4);
+
+  const pointerLabel = useMemo(() => 'Entrada activa: ratón · dedo · lápiz digital', []);
+
+  function pointFromEvent(e: React.PointerEvent<SVGSVGElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(800, ((e.clientX - rect.left) / rect.width) * 800)),
+      y: Math.max(0, Math.min(500, ((e.clientY - rect.top) / rect.height) * 500)),
+    };
+  }
+
+  function startDrawing(e: React.PointerEvent<SVGSVGElement>) {
+    if (tool === 'select') return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const p = pointFromEvent(e);
+    setDrawing(true);
+    setDraft({ id: nextId.current, type: tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y });
+  }
+
+  function moveDrawing(e: React.PointerEvent<SVGSVGElement>) {
+    if (!drawing || !draft) return;
+    const p = pointFromEvent(e);
+    setDraft({ ...draft, x2: p.x, y2: p.y });
+  }
+
+  function finishDrawing(e: React.PointerEvent<SVGSVGElement>) {
+    if (!drawing || !draft) return;
+    const p = pointFromEvent(e);
+    const finished = { ...draft, x2: p.x, y2: p.y };
+    if (Math.hypot(finished.x2 - finished.x1, finished.y2 - finished.y1) > 4) {
+      setShapes(current => [...current, finished]);
+      nextId.current += 1;
+    }
+    setDraft(null);
+    setDrawing(false);
+  }
+
+  function renderShape(s: Shape, preview = false) {
+    const common = { stroke: preview ? '#1d70ed' : '#1458b8', strokeWidth: 2.4, fill: 'none', vectorEffect: 'non-scaling-stroke' as const };
+    if (s.type === 'line') return <line key={s.id} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} {...common} />;
+    if (s.type === 'rect') return <rect key={s.id} x={Math.min(s.x1,s.x2)} y={Math.min(s.y1,s.y2)} width={Math.abs(s.x2-s.x1)} height={Math.abs(s.y2-s.y1)} rx="2" {...common} />;
+    const r = Math.hypot(s.x2-s.x1, s.y2-s.y1);
+    return <circle key={s.id} cx={s.x1} cy={s.y1} r={r} {...common} />;
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="brand"><div className="brand-mark">X</div><span>Plano<span className="brand-x">X</span></span></div>
+        <nav className="main-nav">
+          <button className="nav-item active"><Grid2X2 size={16}/> Inicio</button>
+          <button className="nav-item"><FolderOpen size={16}/> Proyectos</button>
+          <button className="nav-item"><Layers size={16}/> Biblioteca</button>
+          <button className="nav-item"><Settings2 size={16}/> Ajustes</button>
+        </nav>
+        <div className="top-actions"><span className="sync"><Cloud size={17}/> Guardado local</span><button className="icon-btn"><Activity size={18}/></button><div className="avatar">PX</div></div>
+      </header>
+
+      <main className="workspace">
+        <aside className="left-rail">
+          <div className="rail-heading">ESPACIO DE TRABAJO</div>
+          <button className="rail-action selected"><MousePointer2 size={18}/> Seleccionar</button>
+          <button className={tool === 'line' ? 'rail-action selected' : 'rail-action'} onClick={() => setTool('line')}><Pencil size={18}/> Línea</button>
+          <button className={tool === 'rect' ? 'rail-action selected' : 'rail-action'} onClick={() => setTool('rect')}><Square size={18}/> Rectángulo</button>
+          <button className={tool === 'circle' ? 'rail-action selected' : 'rail-action'} onClick={() => setTool('circle')}><Circle size={18}/> Círculo</button>
+          <button className="rail-action"><Ruler size={18}/> Acotar</button>
+          <button className="rail-action"><Move size={18}/> Desplazar</button>
+          <div className="rail-divider"/>
+          <div className="rail-heading">FABRICACIÓN</div>
+          <button className={mode === 'bend' ? 'rail-action selected' : 'rail-action'} onClick={() => setMode('bend')}><Workflow size={18}/> Plegadora</button>
+          <button className={mode === 'laser' ? 'rail-action selected' : 'rail-action'} onClick={() => setMode('laser')}><Activity size={18}/> Corte láser</button>
+          <button className="rail-action"><Box size={18}/> Vista 3D</button>
+          <div className="rail-bottom"><div className="help-card"><WandSparkles size={18}/><b>Consejo rápido</b><span>Introduce medidas exactas para dibujar con precisión.</span></div></div>
+        </aside>
+
+        <section className="center-column">
+          <div className="project-bar">
+            <div><div className="eyebrow">PROYECTOS / SOPORTE METÁLICO</div><h1>Soporte metálico <span className="draft-tag">Borrador</span></h1></div>
+            <div className="project-actions"><button className="soft-btn"><Undo2 size={17}/></button><button className="soft-btn"><Redo2 size={17}/></button><button className="soft-btn" onClick={() => setSaved(true)}><Save size={16}/> {saved ? 'Guardado' : 'Guardar'}</button><button className="primary-btn"><Share2 size={16}/> Compartir</button></div>
+          </div>
+
+          <div className="mode-tabs">
+            <button className={mode === 'bend' ? 'mode-tab active' : 'mode-tab'} onClick={() => setMode('bend')}><Workflow size={19}/><span><b>Plegadora</b><small>Radios, alas y desarrollo</small></span></button>
+            <button className={mode === 'laser' ? 'mode-tab active' : 'mode-tab'} onClick={() => setMode('laser')}><Activity size={19}/><span><b>Corte láser</b><small>Geometría y preparación de corte</small></span></button>
+          </div>
+
+          <div className="drawing-toolbar">
+            <div className="tool-group">
+              <button className={tool === 'select' ? 'tool-btn chosen' : 'tool-btn'} onClick={() => setTool('select')} title="Seleccionar"><MousePointer2 size={17}/></button>
+              <button className={tool === 'line' ? 'tool-btn chosen' : 'tool-btn'} onClick={() => setTool('line')} title="Línea"><Pencil size={17}/></button>
+              <button className={tool === 'rect' ? 'tool-btn chosen' : 'tool-btn'} onClick={() => setTool('rect')} title="Rectángulo"><Square size={17}/></button>
+              <button className={tool === 'circle' ? 'tool-btn chosen' : 'tool-btn'} onClick={() => setTool('circle')} title="Círculo"><Circle size={17}/></button>
+              <button className="tool-btn" title="Acotar"><Ruler size={17}/></button>
+            </div>
+            <div className="toolbar-separator"/>
+            <label className="dimension-input"><span>Longitud</span><input value={dimension} onChange={e => setDimension(e.target.value)} aria-label="Longitud exacta"/><b>{unit}</b></label>
+            <select className="unit-select" value={unit} onChange={e => setUnit(e.target.value)}><option>mm</option><option>cm</option><option>in</option></select>
+            <div className="toolbar-spacer"/>
+            <button className="tool-btn"><Undo2 size={17}/></button><button className="tool-btn"><Redo2 size={17}/></button><button className="tool-btn"><Maximize2 size={17}/></button>
+          </div>
+
+          <div className="canvas-card">
+            <div className="canvas-heading"><div><span className="live-dot"/> Plano 2D <span className="muted">· escala de trabajo 1:1</span></div><div className="canvas-meta">X 0.00 · Y 0.00 · {unit}</div></div>
+            <div className="canvas-area">
+              <svg ref={svgRef} viewBox="0 0 800 500" className={tool === 'select' ? 'drawing-svg select-mode' : 'drawing-svg draw-mode'} onPointerDown={startDrawing} onPointerMove={moveDrawing} onPointerUp={finishDrawing} onPointerCancel={() => {setDrawing(false);setDraft(null);}}>
+                <defs><pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e8eef8" strokeWidth="1"/></pattern><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#smallGrid)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#d7e2f2" strokeWidth="1.2"/></pattern></defs>
+                <rect width="800" height="500" fill="url(#grid)"/>
+                <g>{shapes.map(s => renderShape(s))}{draft && renderShape(draft, true)}</g>
+                <g className="dimension-lines"><path d="M230 125 V145 M530 125 V145 M230 132 H530 M220 150 H205 M220 370 H205 M212 150 V370" /><path d="M230 388 V405 M530 388 V405 M230 397 H530"/><text x="380" y="119" textAnchor="middle">120.00</text><text x="198" y="260" transform="rotate(-90 198 260)" textAnchor="middle">80.00</text><text x="380" y="390" textAnchor="middle">100.00</text></g>
+                <g className="origin"><path d="M35 455 H82 M35 455 V410" stroke="#1473e6" strokeWidth="2"/><path d="M82 455 l-7 -4 v8 z M35 410 l-4 7 h8 z" fill="#1473e6"/><text x="88" y="460">X</text><text x="29" y="402">Y</text></g>
+              </svg>
+              <div className="canvas-floating"><button><Minus size={15}/></button><span>100%</span><button><Plus size={15}/></button></div>
+              <div className="canvas-hint"><Pencil size={14}/> {tool === 'select' ? 'Selecciona una herramienta para dibujar' : 'Pulsa y arrastra para dibujar'} · Compatible con dedo y stylus</div>
+            </div>
+            <div className="canvas-footer"><span><span className="live-dot"/> Listo para diseñar</span><span>{shapes.length} elementos · Rejilla activa · Ajuste desactivado</span></div>
+          </div>
+          <div className="bottom-status"><span><span className="live-dot"/> Todos los cambios sincronizados</span><span>{pointerLabel}</span><span>Versión prototipo 0.1</span></div>
+        </section>
+
+        <aside className="right-panel">
+          <div className="panel-title">Propiedades <ChevronDown size={16}/></div>
+          <div className="property-block"><label>Proceso</label><div className="process-chip">{mode === 'bend' ? <Workflow size={17}/> : <Activity size={17}/>} {mode === 'bend' ? 'Plegadora' : 'Corte láser'}</div></div>
+          <div className="property-block"><label>Material</label><select value={material} onChange={e => setMaterial(e.target.value)}><option>Acero S235</option><option>Acero inoxidable 304</option><option>Aluminio 5754</option><option>Galvanizado DX51</option></select></div>
+          <div className="property-block"><label>Espesor de chapa</label><div className="stepper"><button onClick={() => setThickness(v => String(Math.max(.5, Number(v)-.5).toFixed(2)))}><Minus size={14}/></button><b>{thickness} mm</b><button onClick={() => setThickness(v => String((Number(v)+.5).toFixed(2)))}><Plus size={14}/></button></div></div>
+          {mode === 'bend' && <div className="property-block"><label>Parámetros de plegado</label><div className="mini-property"><span>Radio interior</span><b>2.00 mm</b></div><div className="mini-property"><span>Ángulo</span><b>90°</b></div><div className="mini-property"><span>Factor K</span><b>0.42</b></div></div>}
+          {mode === 'laser' && <div className="property-block"><label>Preparación láser</label><div className="mini-property"><span>Contorno</span><b>Exterior + interior</b></div><div className="mini-property"><span>Unidades</span><b>Milímetros</b></div></div>}
+          <div className="property-block"><label>Vistas del plano</label><div className="segmented"><button className={!show3d ? 'on' : ''} onClick={() => setShow3d(false)}>2D</button><button className={show3d ? 'on' : ''} onClick={() => setShow3d(true)}>2D + 3D</button></div></div>
+          <div className="property-block"><label>Acotación</label><label className="check-row"><input type="checkbox" defaultChecked/> Cotas generales</label><label className="check-row"><input type="checkbox" defaultChecked/> Cotas de fabricación</label><label className="check-row"><input type="checkbox" defaultChecked={mode === 'bend'}/> Cotas de plegado</label></div>
+          <div className="panel-bottom"><button className="export-btn"><Download size={17}/> Exportar plano</button><button className="print-btn"><Printer size={16}/> Preparar impresión</button></div>
+        </aside>
+      </main>
+
+      {show3d && <section className="preview-strip"><div className="preview-heading"><div><Box size={17}/> Vista previa 3D <span className="muted">· representación conceptual</span></div><button onClick={() => setShow3d(false)}>Ocultar vista</button></div><div className="preview-content"><div className="metal-part"><div className="metal-base"/><div className="metal-back"/><div className="metal-side"/></div><div className="preview-info"><b>Soporte metálico</b><span>{material} · {thickness} mm</span><span>Modelo preliminar: la geometría 3D paramétrica se incorporará en la siguiente etapa.</span></div></div></section>}
+      <footer className="app-footer"><span>PlanoX © 2026</span><span>Diseña. Acota. Desarrolla. Corta. Pliega.</span><span>Ayuda y documentación</span></footer>
+    </div>
+  );
+}
+
+export default App;
