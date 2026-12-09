@@ -123,12 +123,22 @@ function App() {
       const doc = new DOMParser().parseFromString(await file.text(), 'image/svg+xml');
       if (doc.querySelector('parsererror')) throw new Error('El SVG no es válido.');
       const root = doc.documentElement;
-      const vb = (root.getAttribute('viewBox') || '0 0 800 500').trim().split(/[ ,]+/).map(Number);
-      const width = Number(root.getAttribute('width')) || vb[2] || 800;
-      const height = Number(root.getAttribute('height')) || vb[3] || 500;
-      const sx = 800 / width, sy = 500 / height;
+      const viewBoxText = root.getAttribute('viewBox');
+      const vb = viewBoxText
+        ? viewBoxText.trim().split(/[ ,]+/).map(Number)
+        : [0, 0, Number.parseFloat(root.getAttribute('width') || '') || 800, Number.parseFloat(root.getAttribute('height') || '') || 500];
+      if (vb.length !== 4 || vb.some(value => !Number.isFinite(value)) || vb[2] <= 0 || vb[3] <= 0) {
+        throw new Error('El viewBox del SVG no es válido.');
+      }
+      const scale = Math.min(800 / vb[2], 500 / vb[3]);
+      const offsetX = (800 - vb[2] * scale) / 2;
+      const offsetY = (500 - vb[3] * scale) / 2;
+      const mapPoint = (x:number,y:number) => ({x:offsetX + (x-vb[0])*scale,y:offsetY + (y-vb[1])*scale});
       const imported: Shape[] = [];
-      const add = (type: Shape['type'], x1:number, y1:number, x2:number, y2:number) => imported.push({id: nextId.current++,type,x1:x1*sx,y1:y1*sy,x2:x2*sx,y2:y2*sy,layerId:'imported'});
+      const add = (type: Shape['type'], x1:number, y1:number, x2:number, y2:number) => {
+        const a = mapPoint(x1,y1), b = mapPoint(x2,y2);
+        imported.push({id:nextId.current++,type,x1:a.x,y1:a.y,x2:b.x,y2:b.y,layerId:'imported'});
+      };
       doc.querySelectorAll('rect').forEach(el => { const x=Number(el.getAttribute('x')||0),y=Number(el.getAttribute('y')||0); add('rect',x,y,x+Number(el.getAttribute('width')||0),y+Number(el.getAttribute('height')||0)); });
       doc.querySelectorAll('line').forEach(el => add('line',Number(el.getAttribute('x1')||0),Number(el.getAttribute('y1')||0),Number(el.getAttribute('x2')||0),Number(el.getAttribute('y2')||0)));
       doc.querySelectorAll('circle').forEach(el => { const x=Number(el.getAttribute('cx')||0),y=Number(el.getAttribute('cy')||0),radius=Number(el.getAttribute('r')||0); add('circle',x,y,x+radius,y); });
