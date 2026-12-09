@@ -75,8 +75,6 @@ export function parseDxf(source: string): DxfParseResult {
     let end = i + 1;
     while (end < pairs.length && pairs[end].code !== 0) end++;
     const data = pairs.slice(i + 1, end);
-    const x = (code: number) => numberAt(data, code);
-    const y = (code: number) => numberAt(data, code);
 
     if (entityType === 'LINE') {
       const values = requiredNumbers(data, [10, 20, 11, 21]);
@@ -114,7 +112,6 @@ export function parseDxf(source: string): DxfParseResult {
       const vertices: Array<{ x: number; y: number }> = [];
       for (let j = 0; j < data.length; j++) {
         if (data[j].code === 10) {
-          const nextY = data.slice(j + 1).find(item => item.code === 20);
           const nextXIndex = data.findIndex((item, index) => index > j && item.code === 10);
           const nextYIndex = data.findIndex((item, index) => index > j && item.code === 20 && (nextXIndex === -1 || index < nextXIndex));
           const vx = Number(data[j].value);
@@ -122,11 +119,16 @@ export function parseDxf(source: string): DxfParseResult {
           if (Number.isFinite(vx) && Number.isFinite(vy)) vertices.push({ x: vx, y: vy });
         }
       }
-      const closed = (numberAt(data, 70) & 1) === 1;
-      const count = closed ? vertices.length : vertices.length - 1;
-      for (let j = 0; j < count; j++) {
-        const a = vertices[j], b = vertices[(j + 1) % vertices.length];
-        if (a && b) primitives.push({ type: 'line', x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+      const sourceVertexCount = data.filter(item => item.code === 10).length;
+      if (vertices.length !== sourceVertexCount || vertices.length < 2) {
+        unsupported.add('LWPOLYLINE (vértices incompletos)');
+      } else {
+        const closed = (numberAt(data, 70) & 1) === 1;
+        const count = closed ? vertices.length : vertices.length - 1;
+        for (let j = 0; j < count; j++) {
+          const a = vertices[j], b = vertices[(j + 1) % vertices.length];
+          primitives.push({ type: 'line', x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+        }
       }
       if (data.some(item => item.code === 42 && Number(item.value) !== 0)) unsupported.add('bulge en polilíneas (arcos)');
     } else if (!['SEQEND', 'VERTEX', 'ENDSEC'].includes(entityType)) {
