@@ -20,14 +20,18 @@
 - [x] Guardado local y archivo portátil .planox con validación.
 - [ ] Selección múltiple.
 - [x] Edición numérica de coordenadas internas X1/Y1/X2/Y2 (unidades de lienzo).
-- [x] Núcleo geométrico inicial en mm con calibración uniforme y validación (aún no integrado en el editor).
+- [x] Núcleo geométrico inicial en mm con calibración uniforme y validación.
+- [x] Editor físico v2 inicial: dibujo, selección, movimiento y edición numérica en mm.
+- [x] Transformación explícita mm ↔ SVG y zoom visual independiente de las dimensiones.
+- [x] Historial undo/redo y eliminación para el editor físico inicial.
+- [x] Apertura de proyectos físicos v2, guardado local y exportación `.planox`.
 - [x] Conversión aislada de DXF a geometría física en mm cuando INSUNITS es conocido (no integrada en el editor).
-- [x] Proyección física mm → lienzo con escala uniforme, inversión de Y y ajuste a área visible (módulo aislado).
+- [x] Proyección física mm → lienzo con escala uniforme, inversión de Y y ajuste a área visible; conectada al editor físico v2.
 - [x] Esquema nativo v2 con espacio geométrico explícito y migración segura v1 → legacy-canvas (módulo aislado).
 - [x] Extracción de coordenadas DXF originales para calibración manual cuando INSUNITS falta.
 - [x] Calibración DXF mediante dos puntos y distancia real en mm; exportación desde el diálogo de importación a proyecto físico PlanoX v2.
 - [ ] Selección gráfica de los dos puntos directamente sobre una previsualización DXF.
-- [ ] Integrar el esquema v2 y el modelo en mm como fuente única del editor, guardado e importadores.
+- [x] Integración inicial del esquema v2 y el modelo en mm como fuente única del editor físico; quedan pendientes las herramientas CAD avanzadas.
 - [x] Importación inicial parcial SVG básico y DXF ASCII con previsualización.
 - [ ] Completar importación SVG/DXF, curvas, bloques, transformaciones, unidades y preservación de capas originales.
 - Importar PDF vectorial como geometría cuando sea posible; PDF escaneado e imágenes como fondo calibrable.
