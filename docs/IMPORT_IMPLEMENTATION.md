@@ -112,3 +112,8 @@ La serialización SVG se ha extraído a `src/svg.ts`. Genera grupos por capa, co
 - `Ctrl/Cmd + Shift + Z` o `Ctrl/Cmd + Y`: rehacer.
 
 Los atajos se ignoran cuando el foco está en un campo de texto, para no interferir con la edición numérica.
+
+
+## Zoom del lienzo
+
+Los controles +/− modifican el zoom visual alrededor del centro del área de dibujo, sin reescribir las coordenadas de las entidades. La conversión de puntero compensa el zoom para que dibujar, seleccionar y arrastrar sigan operando sobre las coordenadas originales del lienzo. Todavía no hay desplazamiento panorámico (pan) ni zoom centrado en el cursor.
