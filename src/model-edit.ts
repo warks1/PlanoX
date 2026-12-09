@@ -9,12 +9,16 @@ function assertDocument(document: CadDocument): void {
   if (errors.length) throw new Error(errors.join(' '));
 }
 
-export function moveCadShape(document: CadDocument, id: number, dxMm: number, dyMm: number): CadDocument {
+export function moveCadShapes(document: CadDocument, ids: number[], dxMm: number, dyMm: number): CadDocument {
   assertDocument(document);
   if (![dxMm, dyMm].every(Number.isFinite)) throw new Error('El desplazamiento debe expresarse en milímetros finitos.');
-  if (!document.shapes.some(shape => shape.id === id)) throw new Error('No existe la entidad que se quiere desplazar.');
+  const uniqueIds = [...new Set(ids)];
+  if (uniqueIds.length === 0) throw new Error('Selecciona al menos una entidad para desplazar.');
+  const existing = new Set(document.shapes.map(shape => shape.id));
+  if (uniqueIds.some(id => !existing.has(id))) throw new Error('La selección contiene una entidad inexistente.');
+  const selected = new Set(uniqueIds);
   const shapes = document.shapes.map(shape => {
-    if (shape.id !== id) return { ...shape };
+    if (!selected.has(shape.id)) return { ...shape };
     return shape.type === 'circle'
       ? { ...shape, cx: shape.cx + dxMm, cy: shape.cy + dyMm }
       : { ...shape, x1: shape.x1 + dxMm, y1: shape.y1 + dyMm, x2: shape.x2 + dxMm, y2: shape.y2 + dyMm };
@@ -24,6 +28,9 @@ export function moveCadShape(document: CadDocument, id: number, dxMm: number, dy
   return result;
 }
 
+export function moveCadShape(document: CadDocument, id: number, dxMm: number, dyMm: number): CadDocument {
+  return moveCadShapes(document, [id], dxMm, dyMm);
+}
 export function setCadCoordinate(document: CadDocument, id: number, coordinate: CadCoordinate, valueMm: number): CadDocument {
   assertDocument(document);
   if (!Number.isFinite(valueMm)) throw new Error('La coordenada debe ser un valor finito en milímetros.');
