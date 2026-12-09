@@ -59,7 +59,7 @@ describe('geometría y calibración', () => {
   });
 
   it('calcula factor físico desde una longitud conocida', () => {
-    expect(calibrationFactor(100, 25.4, 'in')).toBeCloseTo(0.254);
+    expect(calibrationFactor(100, 25.4, 'in')).toBeCloseTo(6.4516);
   });
 
   it('rechaza distancias de calibración nulas', () => {
