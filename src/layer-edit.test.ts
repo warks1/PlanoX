@@ -16,6 +16,7 @@ describe('edición segura de capas', () => {
 
   it('rechaza nombres vacíos, colores inválidos e IDs inexistentes', () => {
     expect(() => updateProjectLayer(layers, 'base', { name: '  ' })).toThrow(/nombre/);
+    expect(() => updateProjectLayer(layers, 'base', { name: ' taladros ' })).toThrow(/Ya existe/);
     expect(() => updateProjectLayer(layers, 'base', { color: 'red' })).toThrow(/hexadecimal/);
     expect(() => updateProjectLayer(layers, 'missing', { visible: false })).toThrow(/No existe/);
   });
