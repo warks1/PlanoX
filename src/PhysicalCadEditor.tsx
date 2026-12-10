@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import type React from 'react';
 import type { CadDocument, CadShape } from './model';
 import type { ProjectLayer } from './project';
+import { createProjectLayer, deleteEmptyProjectLayer, updateProjectLayer } from './layer-edit';
 import { fitCadDocumentToViewport } from './model-viewport';
 import { screenToWorld } from './geometry';
 import { addCadShape, deleteCadShape, moveCadShapes, setCadCoordinate, type CadCoordinate } from './model-edit';
@@ -38,7 +39,9 @@ export default function PhysicalCadEditor(props: Props) {
   const [tool, setTool] = useState<Tool>('select');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [layers, setLayers] = useState<ProjectLayer[]>(layers.map(layer => ({ ...layer })));
   const [activeLayerId, setActiveLayerId] = useState(props.initialActiveLayerId);
+  const [newLayerName, setNewLayerName] = useState('');
   const [zoom, setZoom] = useState(1);
   const [snapEnabled, setSnapEnabled] = useState(true);
   const [gridStepMm, setGridStepMm] = useState(1);
@@ -122,14 +125,14 @@ export default function PhysicalCadEditor(props: Props) {
       if (!nextIds.includes(id)) return;
       const movableIds = nextIds.filter(selected => {
         const shape = document.shapes.find(item => item.id === selected);
-        return shape && !props.layers.find(item => item.id === shape.layerId)?.locked;
+        return shape && !layers.find(item => item.id === shape.layerId)?.locked;
       });
       if (!movableIds.includes(id) || movableIds.length === 0) return;
       dragRef.current = { ids: movableIds, startX: point.x, startY: point.y, original: document };
       event.currentTarget.setPointerCapture(event.pointerId);
       return;
     }
-    if (props.layers.find(layer => layer.id === activeLayerId)?.locked) return;
+    if (layers.find(layer => layer.id === activeLayerId)?.locked) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     setDraft({ startX: point.x, startY: point.y, endX: point.x, endY: point.y });
@@ -206,9 +209,31 @@ export default function PhysicalCadEditor(props: Props) {
     catch (error) { window.alert(error instanceof Error ? error.message : 'Medida no válida.'); }
   }
 
+  function patchLayer(id: string, patch: Parameters<typeof updateProjectLayer>[2]) {
+    try { setLayers(current => updateProjectLayer(current, id, patch)); }
+    catch (error) { window.alert(error instanceof Error ? error.message : 'No se pudo modificar la capa.'); }
+  }
+
+  function addLayer() {
+    try {
+      const result = createProjectLayer(layers, newLayerName);
+      setLayers(result.layers);
+      setActiveLayerId(result.layer.id);
+      setNewLayerName('');
+    } catch (error) { window.alert(error instanceof Error ? error.message : 'No se pudo crear la capa.'); }
+  }
+
+  function removeLayer(id: string) {
+    try {
+      const next = deleteEmptyProjectLayer(layers, id, document.shapes.map(shape => shape.layerId));
+      setLayers(next);
+      if (activeLayerId === id) setActiveLayerId(next[0].id);
+    } catch (error) { window.alert(error instanceof Error ? error.message : 'No se pudo eliminar la capa.'); }
+  }
+
   function saveFile() {
     const project = createPhysicalPlanoXProject(document, {
-      layers: props.layers, activeLayerId, material: props.material, thickness: props.thickness,
+      layers, activeLayerId, material: props.material, thickness: props.thickness,
     });
     const serialized = serializePlanoXProject(project);
     try { window.localStorage.setItem('planox-project-v2', serialized); }
@@ -221,7 +246,7 @@ export default function PhysicalCadEditor(props: Props) {
   }
 
   function renderShape(shape: CadShape) {
-    const layer = props.layers.find(item => item.id === shape.layerId);
+    const layer = layers.find(item => item.id === shape.layerId);
     if (layer?.visible === false) return null;
     const selected = selectedIds.includes(shape.id);
     const stroke = selected ? '#e28a19' : layer?.color || '#1458b8';
@@ -271,7 +296,7 @@ export default function PhysicalCadEditor(props: Props) {
           </defs>
           {(document.dimensions ?? []).map(dimension => {
             const shape = document.shapes.find(item => item.id === dimension.shapeId);
-            if (!shape || props.layers.find(layer => layer.id === shape.layerId)?.visible === false) return null;
+            if (!shape || layers.find(layer => layer.id === shape.layerId)?.visible === false) return null;
             const sx = (x: number) => transform.offsetX + x * transform.scale;
             const sy = (y: number) => transform.offsetY - y * transform.scale;
             let x1 = 0, y1 = 0, x2 = 0, y2 = 0, tx = 0, ty = 0;
@@ -318,7 +343,26 @@ export default function PhysicalCadEditor(props: Props) {
       <aside style={{background:'#fff',border:'1px solid #dce5f0',borderRadius:14,padding:16}}>
         <h3 style={{marginTop:0}}>Propiedades físicas</h3>
         <p style={{fontSize:13,color:'#60718a'}}>Todas las coordenadas y radios están expresados en mm.</p>
-        <label style={{display:'block',fontSize:13,marginBottom:12}}>Capa activa<select value={activeLayerId} onChange={event => setActiveLayerId(event.target.value)} style={{display:'block',width:'100%',padding:8,marginTop:4}}>{props.layers.map(layer => <option key={layer.id} value={layer.id} disabled={layer.locked}>{layer.name}</option>)}</select></label>
+        <label style={{display:'block',fontSize:13,marginBottom:12}}>Capa activa<select value={activeLayerId} onChange={event => setActiveLayerId(event.target.value)} style={{display:'block',width:'100%',padding:8,marginTop:4}}>{layers.map(layer => <option key={layer.id} value={layer.id} disabled={layer.locked}>{layer.name}</option>)}</select></label>
+        <div style={{marginTop:16,paddingTop:12,borderTop:'1px solid #e4ebf4'}}>
+          <b style={{fontSize:13}}>Gestión de capas</b>
+          <div style={{display:'grid',gap:10,marginTop:8}}>
+            {layers.map(layer => <div key={layer.id} style={{border:'1px solid #e4ebf4',borderRadius:8,padding:8,display:'grid',gap:6}}>
+              <input aria-label={'Nombre de capa '+layer.name} value={layer.name} onChange={event => patchLayer(layer.id,{name:event.target.value})} onBlur={event => patchLayer(layer.id,{name:event.target.value})} style={{width:'100%',boxSizing:'border-box',padding:6,fontWeight:600}}/>
+              <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',fontSize:12}}>
+                <label style={{display:'inline-flex',gap:4,alignItems:'center'}}><input type="color" aria-label={'Color de capa '+layer.name} value={layer.color} onChange={event => patchLayer(layer.id,{color:event.target.value})}/> Color</label>
+                <label><input type="checkbox" checked={layer.visible} onChange={event => patchLayer(layer.id,{visible:event.target.checked})}/> Visible</label>
+                <label><input type="checkbox" checked={layer.locked} onChange={event => patchLayer(layer.id,{locked:event.target.checked})}/> Bloqueada</label>
+              </div>
+              <button type="button" disabled={layers.length<=1 || document.shapes.some(shape=>shape.layerId===layer.id)} onClick={() => removeLayer(layer.id)}>Eliminar capa vacía</button>
+            </div>)}
+          </div>
+          <div style={{display:'flex',gap:6,marginTop:8}}>
+            <input aria-label="Nombre de nueva capa" value={newLayerName} onChange={event=>setNewLayerName(event.target.value)} placeholder="Nueva capa" style={{minWidth:0,flex:1,padding:7}}/>
+            <button type="button" onClick={addLayer}>Añadir</button>
+          </div>
+          <p style={{fontSize:11,color:'#60718a',lineHeight:1.4}}>Las capas con entidades no se pueden borrar para evitar perder asignaciones. Los cambios se guardan al exportar el proyecto.</p>
+        </div>
         {selected ? <div>
           <b>Entidad #{selected.id} · {selected.type}</b>
           <div style={{fontSize:12,color:'#52657f',marginTop:8}}>
