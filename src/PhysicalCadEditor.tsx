@@ -39,7 +39,7 @@ export default function PhysicalCadEditor(props: Props) {
   const [tool, setTool] = useState<Tool>('select');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [layers, setLayers] = useState<ProjectLayer[]>(layers.map(layer => ({ ...layer })));
+  const [layers, setLayers] = useState<ProjectLayer[]>(props.layers.map(layer => ({ ...layer })));
   const [activeLayerId, setActiveLayerId] = useState(props.initialActiveLayerId);
   const [newLayerName, setNewLayerName] = useState('');
   const [zoom, setZoom] = useState(1);
@@ -348,7 +348,7 @@ export default function PhysicalCadEditor(props: Props) {
           <b style={{fontSize:13}}>Gestión de capas</b>
           <div style={{display:'grid',gap:10,marginTop:8}}>
             {layers.map(layer => <div key={layer.id} style={{border:'1px solid #e4ebf4',borderRadius:8,padding:8,display:'grid',gap:6}}>
-              <input aria-label={'Nombre de capa '+layer.name} value={layer.name} onChange={event => patchLayer(layer.id,{name:event.target.value})} onBlur={event => patchLayer(layer.id,{name:event.target.value})} style={{width:'100%',boxSizing:'border-box',padding:6,fontWeight:600}}/>
+              <input aria-label={'Nombre de capa '+layer.name} defaultValue={layer.name} key={layer.id+'-'+layer.name} onBlur={event => { if (event.target.value.trim() !== layer.name) patchLayer(layer.id,{name:event.target.value}); }} style={{width:'100%',boxSizing:'border-box',padding:6,fontWeight:600}}/>
               <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',fontSize:12}}>
                 <label style={{display:'inline-flex',gap:4,alignItems:'center'}}><input type="color" aria-label={'Color de capa '+layer.name} value={layer.color} onChange={event => patchLayer(layer.id,{color:event.target.value})}/> Color</label>
                 <label><input type="checkbox" checked={layer.visible} onChange={event => patchLayer(layer.id,{visible:event.target.checked})}/> Visible</label>
