@@ -19,6 +19,7 @@
 - [ ] Tolerancias dimensionales, restricciones combinadas y detección de contradicciones.
 - [ ] Comprobaciones dimensionales antes de guardar/exportar/imprimir; nunca usar píxeles como fuente de cotas.
 - [x] Capas básicas: crear, activar, ocultar, bloquear y asignar entidades.
+- [x] Gestión inicial de capas en el editor físico: crear, renombrar, cambiar color/visibilidad/bloqueo y eliminar únicamente capas vacías; los cambios se incluyen en el archivo `.planox` exportado.
 - [x] Deshacer/rehacer básico para cambios geométricos.
 - [x] Guardado local y archivo portátil .planox con validación.
 - [x] Selección múltiple con Shift+clic y desplazamiento conjunto en mm; respeta entidades bloqueadas, capas e historial undo/redo.
